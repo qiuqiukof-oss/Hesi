@@ -76,7 +76,7 @@
     "pdf-parse": "^1.1.1",
     "strip-ansi": "^6.0.1",
     "uuid": "^14.0.1",
-    "ws": "^8.18.0"
+    "ws": "^8.23.4"
   },
   "optionalDependencies": {
     "edge-tts-universal": "^1.4.0",
