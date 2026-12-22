@@ -37,8 +37,8 @@
 > 📦 **About this open-source repository**
 >
 > This repository is the MIT-licensed source of Hesi. The following are **not shipped in this repo**:
-> - `vendor/`: third-party connectors and expert profiles (owned by their respective authors) — the Connector Market and Expert Plaza are empty out of the box; import your own or use an official Release bundle;
-> - `node/`, `tray/traybin/`: bundled Node runtime and tray native binaries — use system Node.js >= 20 (`npm install && npm start`), or download the offline bundle from Releases;
+> - `vendor/`: third-party connectors and expert profiles (owned by their respective authors) — the Connector Market and Expert Plaza are empty out of the box; import your own as described in `vendor/README.md`;
+> - `node/`, `tray/traybin/`: bundled Node runtime and tray native binaries — use system Node.js >= 20 (`npm install && npm start`); offline bundles are provided separately by release channels;
 > - certificates under `hesi-certs/` and `mkcert.exe` — generate them locally as described in `hesi-certs/README.md`;
 > - `.env` — only `.env.example` is tracked; keep real secrets in `.env.local`.
 
@@ -49,7 +49,7 @@
 | Goal | Action |
 |------|--------|
 | 🖥️ **See it in action** (no install) | [▶ Live Round-Table Demo](https://qiuqiukof-oss.github.io/Hesi/) |
-| 💻 **Try offline** (recommended) | Download the [Release bundle](https://github.com/qiuqiukof-oss/Hesi/releases) (portable Node + tray launcher included), extract, `npm install` → `npm start`, browser opens `http://127.0.0.1:4264` |
+| 💻 **Offline bundle** (optional) | Offline bundles with portable Node + tray launcher are provided separately by release channels. Open-source users: run from source below, or watch [Releases](https://github.com/qiuqiukof-oss/Hesi/releases). |
 | 🛠️ **Run from source** (devs) | `git clone` → `npm install` → `npm run build` → `npm start`, then open `http://127.0.0.1:4264` |
 | 🤖 **Start a round-table** | Add `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` in Settings, click "Discuss" in the chat, pick 2–4 CLI agents, and enter your topic |
 | 🛰️ **Cloud-commander loop** | Launch the headed browser from the tray ("Open (CDP mode)") → tell the AI "use the cloud-commander loop, goal …, workspace …" → web Gemini/ChatGPT plans and issues structured commands, the local agent executes and reports back until `<<<PROJECT_DONE>>>` |

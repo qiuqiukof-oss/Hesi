@@ -32,8 +32,8 @@
 > 📦 **开源版说明**
 >
 > 本仓库是 Hesi 的 MIT 开源版本。为控制体积与合规，以下内容**不随源码分发**：
-> - `vendor/`：第三方连接器与专家库（版权归各自所有者）——开箱后「专家广场」「连接器市场」为空，请自行导入或使用官方 Release 发行包；
-> - `node/`、`tray/traybin/`：便携 Node 与托盘原生二进制——请使用系统 Node.js ≥ 20（`npm install && npm start`），离线包请从 Release 下载；
+> - `vendor/`：第三方连接器与专家库（版权归各自所有者）——开箱后「专家广场」「连接器市场」为空，请按 `vendor/README.md` 自行导入；
+> - `node/`、`tray/traybin/`：便携 Node 与托盘原生二进制——请使用系统 Node.js ≥ 20（`npm install && npm start`）；离线包由发布渠道另行提供；
 > - `hesi-certs/` 下的证书与 `mkcert.exe`——请按 `hesi-certs/README.md` 在本机生成；
 > - `.env`——只提交 `.env.example`，真实密钥请放 `.env.local`。
 
@@ -44,11 +44,11 @@
 | 你想… | 怎么做 |
 |------|--------|
 | 🖥️ **先看效果**（无需安装） | [▶ 在线体验圆桌 Demo](https://qiuqiukof-oss.github.io/Hesi/) |
-| 💻 **零安装试用**（推荐新手） | 下载 [Release 离线包](https://github.com/qiuqiukof-oss/Hesi/releases)（含便携 Node 与托盘启动器），解压后 `npm install` → `npm start`，浏览器自动打开 `http://127.0.0.1:4264` |
+| 💻 **离线包**（可选） | 含便携 Node 与托盘启动器的离线包由发布渠道另行提供；开源仓库用户请直接按下一行从源码运行，或关注 [Releases](https://github.com/qiuqiukof-oss/Hesi/releases) |
 | 🛠️ **从源码运行**（开发者） | `git clone` → `npm install` → `npm run build` → `npm start`，打开 `http://127.0.0.1:4264` |
 | 🤖 **多 Agent 围桌讨论** | 在「AI 设置」里填入 LLM API Key → 聊天框勾选 💬 AI讨论 → 选 1–4 个 CLI Agent（opencode / codex / aider） → 输入议题 |
 | ⚡ **全自动协作工作流** | 同时勾选 💬 AI讨论 + ⚡ 自动执行 → 选 CLI Agent 伙伴 + 设定讨论轮数 → 输入目标 → AI 自动完成「讨论→方案→实施→审核→报告」全流程 |
-| 🧑 **专家广场** | 侧边栏「专家广场」→ 浏览 447 位市场专家（投资顾问/开发专家/文案助手…）→ 搜索/筛选 → 「设为当前角色」→ 聊天时 AI 即带该专家人设 |
+| 🧑 **专家广场** | 侧边栏「专家广场」→ 浏览已导入的专家（投资顾问/开发专家/文案助手…；开源版需按 `vendor/README.md` 自行导入专家库）→ 搜索/筛选 → 「设为当前角色」→ 聊天时 AI 即带该专家人设 |
 | ⏰ **定时任务（自动化）** | 侧边栏「自动化任务」→ 从 12 个内置模板一键创建（每日 AI 新闻 / 工作周报 / 历史上的今天…）或手写 → 设置周期/单次 → 到点自动执行 |
 | 📦 **进销存（ERP）** | 侧边栏「进销存」→ 建商品/仓库/往来 → 采购入库/销售出库/调拨/盘点/组装 → 库存流水/报表/往来账全链路；支持 CSV 批量导入与 AI 建单 |
 | 🛰️ **云端指挥官闭环** | 托盘「打开（CDP 模式）」起有头浏览器 → 对 AI 说「用云端指挥官闭环，目标是 …，工作区 …」→ 网页版 Gemini/ChatGPT 当指挥官下发结构化指令，本地 Agent 执行并回报，直到 `<<<PROJECT_DONE>>>` |
