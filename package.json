@@ -75,7 +75,7 @@
     "multer": "^2.2.0",
     "pdf-parse": "^1.1.1",
     "strip-ansi": "^6.0.1",
-    "uuid": "^14.0.1",
+    "uuid": "^14.0.3",
     "ws": "^8.18.0"
   },
   "optionalDependencies": {
