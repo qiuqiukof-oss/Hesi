@@ -116,7 +116,12 @@ test('hub: _requiresEnv 正确识别依赖 env 的连接器', () => {
   assert.strictEqual(hub._requiresEnv('plain text no placeholder', {}), false);
 });
 
-test('hub: availableFromCache 扫描到仓库内置连接器（证明 60+ 真实存在）', () => {
+test('hub: availableFromCache 扫描到仓库内置连接器（仅在存在 vendor/connectors 时）', (t) => {
+  const vendorDir = path.join(__dirname, '..', 'vendor', 'connectors');
+  if (!fs.existsSync(vendorDir)) {
+    t.skip('开源仓库不包含 vendor/connectors（第三方连接器需自行导入）');
+    return;
+  }
   const avail = hub.availableFromCache();
   assert.ok(Array.isArray(avail) && avail.length > 0, '应能扫描到内置连接器');
 });

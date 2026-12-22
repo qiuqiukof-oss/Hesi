@@ -18,7 +18,8 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 
 import { resolveExecutorAgentId } from '../routes/ai-tools/plan-routes.js';
-import { runPlan, checkInterception, _pathTokens, shouldExecDirectly, resolveProjectRelativePath } from '../routes/ai-tools/run-plan.js';
+import { commandPathTokens as _pathTokens } from '../lib/command-path-tokens.js';
+import { runPlan, checkInterception, shouldExecDirectly, resolveProjectRelativePath } from '../routes/ai-tools/run-plan.js';
 
 // ── resolveExecutorAgentId ──
 test('resolveExecutorAgentId 默认回退圆桌式 ai', () => {
