@@ -1,0 +1,11 @@
+{
+  "id": "restaurant",
+  "name": "餐饮连锁知识包",
+  "version": "0.1.0",
+  "scale": "all",
+  "industry": "餐饮连锁",
+  "locale": "zh-CN",
+  "description": "面向餐饮连锁 / 加盟品牌的运营知识包：覆盖门店运营、食品安全、加盟管理、会员营销等高频问答与 SOP。",
+  "license": { "mode": "commercial" },
+  "contentStats": { "docs": 4, "faqs": 10 }
+}

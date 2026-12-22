@@ -1,0 +1,968 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE for details.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.inventory.title">进销存 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <link rel="stylesheet" href="/inventory.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg-ground, #0a0a0b); color: var(--text-primary, #f5f5f7); height: 100%; display: flex; flex-direction: column; }
+    .inv-header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--border-default, #38383a); }
+    .inv-header h1 { font-size: 20px; font-weight: 500; }
+    .inv-header .status { font-size: 12px; color: var(--text-tertiary, #98989d); }
+    .inv-nav { display: flex; gap: 4px; padding: 10px 24px 0; overflow-x: auto; }
+    .inv-tab { background: none; border: none; color: var(--text-tertiary, #98989d); padding: 8px 14px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 13px; white-space: nowrap; border-bottom: 2px solid transparent; }
+    .inv-tab:hover { color: var(--text-primary, #f5f5f7); background: var(--bg-hover, rgba(255,255,255,0.04)); }
+    .inv-tab.active { color: var(--accent, #6366f1); border-bottom-color: var(--accent, #6366f1); }
+    .inv-body { flex: 1; padding: 16px 24px; overflow: auto; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+    .toolbar input[type="text"], .toolbar input[type="date"], .toolbar select { background: var(--bg-overlay, #1c1c1e); border: 1px solid var(--border-default, #38383a); color: var(--text-primary, #f5f5f7); padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+    .btn { background: var(--bg-overlay, #1c1c1e); border: 1px solid var(--border-default, #38383a); color: var(--text-primary, #f5f5f7); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .btn:hover { border-color: var(--border-hover, #555); }
+    .btn.primary { background: var(--accent, #6366f1); border-color: var(--accent, #6366f1); color: #fff; }
+    .btn.danger { background: transparent; border-color: rgba(226,75,74,.5); color: #e24b4a; }
+    .btn.small { padding: 3px 10px; font-size: 12px; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-default, #26262a); white-space: nowrap; }
+    th { color: var(--text-tertiary, #98989d); font-weight: 500; font-size: 12px; position: sticky; top: 0; background: var(--bg-ground, #0a0a0b); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: var(--bg-overlay, #1c1c1e); border: 1px solid var(--border-default, #38383a); border-radius: 12px; padding: 14px; }
+    .card .k { font-size: 12px; color: var(--text-tertiary, #98989d); }
+    .card .v { font-size: 20px; font-weight: 500; margin-top: 6px; }
+    .card .warn { color: #e24b4a; }
+    .badge { font-size: 11px; padding: 1px 8px; border-radius: 10px; }
+    .badge.draft { background: rgba(99,102,241,.15); color: #818cf8; }
+    .badge.posted { background: rgba(34,197,94,.12); color: #4ade80; }
+    .badge.void { background: rgba(226,75,74,.15); color: #f09595; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .overlay.hidden { display: none; }
+    .dialog { background: var(--bg-overlay, #1c1c1e); border: 1px solid var(--border-default, #38383a); border-radius: 14px; width: min(720px, 94vw); max-height: 88vh; display: flex; flex-direction: column; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border-default, #26262a); }
+    .dialog-title { font-size: 15px; font-weight: 500; }
+    .dialog-x { background: none; border: none; color: var(--text-tertiary, #98989d); font-size: 16px; cursor: pointer; }
+    .dialog-body { padding: 16px 18px; overflow: auto; }
+    .dialog-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border-default, #26262a); }
+    .form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+    .form-row label { font-size: 12px; color: var(--text-tertiary, #98989d); min-width: 72px; }
+    .form-row input, .form-row select, .form-row textarea { flex: 1; min-width: 140px; background: var(--bg-elevated, #26262a); border: 1px solid var(--border-default, #38383a); color: var(--text-primary, #f5f5f7); padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+    .form-error { color: #e24b4a; font-size: 12px; min-height: 16px; margin-bottom: 8px; }
+    .items-table td input { width: 100%; background: transparent; border: 1px solid var(--border-default, #333); color: var(--text-primary, #f5f5f7); padding: 4px 6px; border-radius: 6px; font-size: 12px; }
+    .muted { color: var(--text-tertiary, #98989d); font-size: 12px; }
+    .empty { color: var(--text-tertiary, #98989d); text-align: center; padding: 30px; font-size: 13px; }
+    .right { text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="inv-header">
+    <h1 data-i18n="nav.inventory">进销存</h1>
+    <span class="status" id="inv-status"></span>
+  </div>
+  <nav class="inv-nav" id="inv-nav">
+    <button class="inv-tab active" data-view="dash" data-i18n="pg.inventory.tab.overview">概览</button>
+    <button class="inv-tab" data-view="products" data-i18n="pg.inventory.tab.products">商品</button>
+    <button class="inv-tab" data-view="purchase" data-i18n="pg.inventory.tab.purchase">采购</button>
+    <button class="inv-tab" data-view="sales" data-i18n="pg.inventory.tab.sales">销售</button>
+    <button class="inv-tab" data-view="stock" data-i18n="pg.inventory.tab.stock">库存</button>
+    <button class="inv-tab" data-view="ledger" data-i18n="pg.inventory.tab.ledger">往来</button>
+    <button class="inv-tab" data-view="reports" data-i18n="pg.inventory.tab.reports">报表</button>
+    <button class="inv-tab" data-view="vision" data-i18n="pg.inventory.tab.vision">📸 视觉档案</button>
+    <button class="inv-tab" data-view="settings" data-i18n="pg.inventory.tab.settings">设置</button>
+  </nav>
+  <div class="inv-body" id="inv-body">
+
+    <section class="view active" id="view-dash">
+      <div class="cards" id="dash-cards"></div>
+      <div class="toolbar"><button class="btn primary" onclick="openDocDlg('purchase_receipt')" data-i18n="pg.inventory.opt.purchaseReceipt">采购入库</button><button class="btn primary" onclick="openDocDlg('sales_shipment')" data-i18n="pg.inventory.opt.salesShipment">销售出库</button><button class="btn" onclick="openDocDlg('assembly')" data-i18n="pg.inventory.btn.assembly">组装</button><button class="btn" onclick="switchView('reports')" data-i18n="pg.inventory.btn.viewReports">查看报表</button></div>
+      <div style="margin-top:18px;border:1px solid var(--border-default,#38383a);border-radius:12px;padding:16px 18px;background:var(--bg-overlay,#1c1c1e)">
+        <h3 style="font-size:14px;margin-bottom:10px" data-i18n="pg.inventory.sec.start">进销存 · 快速上手</h3>
+        <ol style="font-size:13px;line-height:2;color:var(--text-secondary,#c8c8cc);padding-left:18px">
+          <li data-i18n-html="pg.inventory.step1"><b>建基础资料</b>：先到「商品」建商品（组合件可配 BOM 配方）→「设置」确认默认仓库</li>
+          <li data-i18n-html="pg.inventory.step2"><b>传图建档</b>：商品/库存页「📤 上传图片建档」→ 选图/拍照（≤10 张）→ AI 识别 → 人工确认 → 命中挂图 / 未命中新建建档（AI 预填特征，人工补编码）</li>
+          <li data-i18n-html="pg.inventory.step3"><b>批量初始化（大量数据）</b>：商品/往来/期初库存支持 <u>CSV 批量导入</u>（各页「导入CSV」按钮：下载模板→粘贴或选文件→预览校验→确认入库）；也可让 AI 整理——聊天里说「帮我整理导入这批商品：…」→ AI 校验后复制标准 CSV 到页面导入</li>
+          <li data-i18n-html="pg.inventory.step4"><b>采购入库</b>：采购页「新建单据」选<u>采购入库</u> → 选供应商/仓库/明细 → 创建草稿 → <u>过账</u>（过账后库存增加、产生应付）</li>
+          <li data-i18n-html="pg.inventory.step5"><b>销售出库</b>：销售页「新建单据」选<u>销售出库</u> → 客户/明细 → 过账（扣库存、产生应收，成本按移动加权自动算）</li>
+          <li data-i18n-html="pg.inventory.step6"><b>查库存/流水</b>：库存页看实时库存与审计流水（每次变动都留痕）</li>
+          <li data-i18n-html="pg.inventory.step7"><b>AI 辅助</b>：聊天里说「查一下 XX 库存」「创建采购入库单草稿 100 个 XX」——AI 查库/建草稿，<b>过账永远需人工确认</b></li>
+          <li data-i18n-html="pg.inventory.step8"><b>改错</b>：草稿可编辑删除；已过账单据只能「作废」（红冲反向流水，需填原因）</li>
+        </ol>
+        <div class="muted" style="margin-top:8px">完整说明见知识库《Hesi 进销存使用说明》；边界：负库存默认不允许（可在设置开启）；AI 只建草稿不过账；AI 单次建单明细上限 50 条（大批量走 CSV 导入）。<br /><b>数据安全</b>：数据存 <code>data/inventory/</code>（随整个 data/ 一起备份）；写盘原子化有 .bak 兜底；库存/往来快照可经「重算往来」从流水重建。</div>
+      </div>
+    </section>
+
+    <section class="view" id="view-products">
+      <div class="toolbar">
+        <input type="text" id="prod-q" placeholder="搜索名称/编码/条码" oninput="renderProducts()" />
+        <select id="prod-type" onchange="renderProducts()"><option value="" data-i18n="pg.inventory.opt.allTypes">全部类型</option><option value="normal" data-i18n="pg.inventory.opt.normal">普通</option><option value="assembly" data-i18n="pg.inventory.opt.assembly">组合件</option><option value="component" data-i18n="pg.inventory.opt.component">配件</option></select>
+        <button class="btn" onclick="scanBarcode()" data-i18n="pg.inventory.btn.scanBarcode">📷 扫条码</button>
+        <button class="btn primary" onclick="openUploadFilingDlg('products')" data-i18n="pg.inventory.btn.uploadImg">📤 上传图片建档</button>
+        <button class="btn primary" onclick="openProductDlg()" data-i18n="pg.inventory.btn.newProduct">新建商品</button>
+        <button class="btn" onclick="openImportDlg('product')" data-i18n="pg.inventory.btn.importCsv">导入CSV</button>
+        <button class="btn" onclick="downloadExport('product')" data-i18n="pg.inventory.btn.exportCsv">导出CSV</button>
+      </div>
+      <div id="filing-tip" class="vis-tip hidden">📤 点「上传图片建档」拍照/选图，AI 识别自动建档（识别结果需人工确认，AI 不自动写库）。<button class="btn small" onclick="dismissFilingTip()" data-i18n="pg.inventory.btn.gotIt">知道了</button></div>
+      <div style="overflow:auto;max-height:calc(100vh - 190px);"><table id="prod-table"></table></div>
+    </section>
+
+    <section class="view" id="view-purchase">
+      <div class="toolbar">
+        <select id="pu-type" onchange="renderDocs('purchase')"><option value="" data-i18n="pg.inventory.opt.allPurchase">全部采购单</option><option value="purchase_order" data-i18n="pg.inventory.opt.purchaseOrder">采购订单</option><option value="purchase_receipt">采购入库</option><option value="purchase_return" data-i18n="pg.inventory.opt.purchaseReturn">采购退货</option></select>
+        <input type="date" id="pu-from" onchange="renderDocs('purchase')" /><input type="date" id="pu-to" onchange="renderDocs('purchase')" />
+        <button class="btn primary" onclick="openDocDlg(document.getElementById('pu-type').value || 'purchase_order')" data-i18n="pg.inventory.btn.newDoc">新建单据</button>
+      </div>
+      <div style="overflow:auto;max-height:calc(100vh - 190px);"><table id="pu-table"></table></div>
+    </section>
+
+    <section class="view" id="view-sales">
+      <div class="toolbar">
+        <select id="sa-type" onchange="renderDocs('sales')"><option value="" data-i18n="pg.inventory.opt.allSales">全部销售单</option><option value="sales_order" data-i18n="pg.inventory.opt.salesOrder">销售订单</option><option value="sales_shipment">销售出库</option><option value="sales_return" data-i18n="pg.inventory.opt.salesReturn">销售退货</option></select>
+        <input type="date" id="sa-from" onchange="renderDocs('sales')" /><input type="date" id="sa-to" onchange="renderDocs('sales')" />
+        <button class="btn primary" onclick="openDocDlg(document.getElementById('sa-type').value || 'sales_order')">新建单据</button>
+      </div>
+      <div style="overflow:auto;max-height:calc(100vh - 190px);"><table id="sa-table"></table></div>
+    </section>
+
+    <section class="view" id="view-stock">
+      <div class="toolbar">
+        <input type="text" id="st-q" placeholder="搜索商品" oninput="renderStockTable()" />
+        <button class="btn" onclick="openDocDlg('transfer')" data-i18n="pg.inventory.btn.transfer">调拨</button>
+        <button class="btn" onclick="openDocDlg('stocktake')" data-i18n="pg.inventory.btn.stocktake">盘点</button>
+        <button class="btn" onclick="openDocDlg('adjustment')" data-i18n="pg.inventory.btn.adjustment">报损报溢</button>
+        <button class="btn" onclick="openDocDlg('assembly')">组装</button>
+        <button class="btn" onclick="openImportDlg('opening')" data-i18n="pg.inventory.btn.importOpening">导入期初</button>
+        <button class="btn" onclick="downloadExport('opening')" data-i18n="pg.inventory.btn.exportOpening">导出期初</button>
+        <button class="btn" onclick="downloadExport('movements')" data-i18n="pg.inventory.btn.exportMovements">导出流水</button>
+        <button class="btn primary" onclick="openStocktakeDlg()" data-i18n="pg.inventory.btn.photoStocktake">📸 盘点拍照核对</button>
+        <button class="btn" onclick="openUploadFilingDlg('stock')" data-i18n="pg.inventory.btn.uploadFiling">📤 上传建档</button>
+      </div>
+      <div style="overflow:auto;max-height:calc(100vh - 190px);"><table id="stock-table"></table></div>
+      <h3 style="margin:18px 0 8px;font-size:14px;" data-i18n="pg.inventory.sec.flow">库存流水（审计）</h3>
+      <div class="toolbar">
+        <input type="text" id="mv-q" placeholder="商品ID或名称" oninput="renderMovements()" />
+        <input type="date" id="mv-from" onchange="renderMovements()" /><input type="date" id="mv-to" onchange="renderMovements()" />
+      </div>
+      <div style="overflow:auto;max-height:300px;"><table id="mv-table"></table></div>
+    </section>
+
+    <section class="view" id="view-ledger">
+      <div class="toolbar"><button class="btn primary" onclick="openDocDlg('receipt')" data-i18n="pg.inventory.btn.receipt">收款</button><button class="btn primary" onclick="openDocDlg('payment')" data-i18n="pg.inventory.btn.payment">付款</button><button class="btn" onclick="openPartnerDlg()" data-i18n="pg.inventory.btn.newPartner">新建往来单位</button><button class="btn" onclick="openImportDlg('partner')">导入CSV</button><button class="btn" onclick="downloadExport('partner')">导出CSV</button><button class="btn" onclick="recompute()" data-i18n="pg.inventory.btn.recompute">重算往来</button></div>
+      <div style="overflow:auto;max-height:calc(100vh - 190px);"><table id="acct-table"></table></div>
+    </section>
+
+    <section class="view" id="view-reports">
+      <div class="toolbar">
+        <input type="date" id="rp-from" onchange="renderReports()" /><input type="date" id="rp-to" onchange="renderReports()" />
+        <button class="btn primary" onclick="renderReports()" data-i18n="pg.inventory.btn.generate">生成</button>
+      </div>
+      <h3 style="margin:6px 0 8px;font-size:14px;" data-i18n="pg.inventory.sec.summary">进销存汇总</h3>
+      <div style="overflow:auto;max-height:260px;"><table id="rp-summary"></table></div>
+      <h3 style="margin:18px 0 8px;font-size:14px;" data-i18n="pg.inventory.sec.ranking">销售排行与毛利</h3>
+      <div style="overflow:auto;max-height:260px;"><table id="rp-sales"></table></div>
+    </section>
+
+    <!-- 📸 视觉档案库（2026-08-14：集中入口——已建档视觉档案 / 识别入口） -->
+    <section class="view" id="view-vision">
+      <div class="toolbar">
+        <button class="btn primary" onclick="openUploadFilingDlg('products')">📤 上传图片建档</button>
+        <button class="btn" onclick="switchView('products')" data-i18n="pg.inventory.btn.toProducts">→ 商品管理</button>
+        <span id="vis-cap-hint" class="muted" style="font-size:12px"></span>
+      </div>
+      <div id="vis-archives" class="vis-archives"></div>
+      <div class="muted" style="font-size:12px;margin-top:10px">💡 视觉档案 = 商品 + AI 生成的 key_features（特征）+ 实拍图。识别时按特征与 aliases 匹配。可在此集中查看、点卡片进入商品编辑。</div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="form-row"><label data-i18n="pg.inventory.lbl.defaultWh">默认仓库</label><select id="set-wh"></select><button class="btn small" onclick="openWarehouseDlg()" data-i18n="pg.inventory.btn.newWh">＋ 新建仓库</button></div>
+      <div class="form-row"><label data-i18n="pg.inventory.lbl.allowNeg">允许负库存</label><select id="set-neg"><option value="false" data-i18n="pg.inventory.opt.notAllowed">不允许</option><option value="true" data-i18n="pg.inventory.opt.allowed">允许</option></select></div>
+      <div class="form-row"><label data-i18n="pg.inventory.lbl.approvalYuan">审批阈值(元)</label><input type="number" id="set-approval" min="0" /><span class="muted" style="font-size:11px">当前仅留痕（过账/作废直接执行并记审计，待审批闭环上线后生效）</span></div>
+      <div class="toolbar"><button class="btn primary" onclick="saveSettings()" data-i18n="pg.inventory.btn.saveSettings">保存设置</button></div>
+    </section>
+
+  </div>
+
+  <div class="overlay hidden" id="dlg-overlay">
+    <div class="dialog">
+      <div class="dialog-head"><div class="dialog-title" id="dlg-title"></div><button class="dialog-x" onclick="closeDlg()">✕</button></div>
+      <div class="dialog-body" id="dlg-body"></div>
+      <div class="dialog-foot"><div class="form-error" id="dlg-error"></div><button class="btn" onclick="closeDlg()" data-i18n="common.cancel">取消</button><button class="btn primary" id="dlg-save" onclick="dlgSave()" data-i18n="common.save">保存</button></div>
+    </div>
+  </div>
+
+  <script>
+  // ══════════════════ State & Utils ══════════════════
+  const S = { view: 'dash', products: [], partners: [], warehouses: {}, documents: [], movements: [], settings: {}, dashboard: {}, dlg: null, vision: { lastProbe: null } };
+  const DOC_NAMES = { purchase_order: '采购订单', purchase_receipt: '采购入库', purchase_return: '采购退货', sales_order: '销售订单', sales_shipment: '销售出库', sales_return: '销售退货', transfer: '仓库调拨', stocktake: '库存盘点', adjustment: '报损报溢', receipt: '收款单', payment: '付款单', opening: '期初库存', assembly: '组装单', disassembly: '拆装单' };
+  // 商品图片（v0.8.0 增量）
+  const IMG_LABELS = { front: '正面', side: '侧面', detail: '细节' };
+  const IMG_PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" rx="8" fill="#26262a"/><text x="32" y="38" font-size="22" text-anchor="middle" fill="#98989d">🖼</text></svg>');
+  const IMG_MAX_SIDE = 1280;        // 最长边 ≤1280px
+  const IMG_MAX_BYTES = 500 * 1024; // 单图 ≤500KB
+  const IMG_QUALITY_STEPS = [0.8, 0.7, 0.6, 0.5];
+  const $ = (id) => document.getElementById(id);
+  function esc(s) { if (s == null) return ''; return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function yuan(c) { return (Number(c || 0) / 100).toFixed(2); }
+  function fmtQty(q) { const n = Number(q || 0); return Math.round(n * 100) / 100; }
+  async function api(path, opts) {
+    const r = await fetch('/api/inventory' + path, Object.assign({ headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' }, opts || {}));
+    let d; try { d = await r.json(); } catch { d = { ok: false, error: 'HTTP ' + r.status }; }
+    if (!d.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    return d;
+  }
+  function setStatus(msg) { $('inv-status').textContent = msg || ''; }
+
+  // ══════════════════ Navigation ══════════════════
+  function switchView(v) {
+    S.view = v;
+    document.querySelectorAll('.inv-tab').forEach((t) => t.classList.toggle('active', t.dataset.view === v));
+    document.querySelectorAll('.view').forEach((s) => s.classList.toggle('active', s.id === 'view-' + v));
+    if (v === 'dash') loadDashboard();
+    if (v === 'products') { renderProducts(); maybeShowFilingTip(); }
+    if (v === 'purchase') renderDocs('purchase');
+    if (v === 'vision') renderVisionArchives();
+    if (v === 'sales') renderDocs('sales');
+    if (v === 'stock') { renderStockTable(); renderMovements(); }
+    if (v === 'ledger') renderAccounts();
+    if (v === 'reports') renderReports();
+    if (v === 'settings') renderSettings();
+  }
+  document.querySelectorAll('.inv-tab').forEach((t) => t.addEventListener('click', () => switchView(t.dataset.view)));
+
+  // ══════════════════ Load ══════════════════
+  async function loadAll() {
+    setStatus('加载中...');
+    try {
+      const [p, pt, wh, s, c, cap] = await Promise.all([
+        api('/products?limit=500'), api('/partners'), api('/warehouses'), api('/settings'), api('/categories'),
+        api('/capabilities').catch(() => ({ ok: true, capabilities: { vision: 'probe', lastProbe: null } })),
+      ]);
+      S.products = p.items || []; S.partners = pt.items || [];
+      S.warehouses = (wh.items || []).reduce((m, w) => (m[w.id] = w, m), {});
+      S.settings = s.settings || {};
+      S.categories = c.items || [];
+      // v0.8.0 增量：vision 恒 'probe'（能力探测式，按钮常显）；lastProbe 仅作状态提示
+      S.vision = { lastProbe: (cap.capabilities && cap.capabilities.lastProbe) || null };
+      loadDashboard();
+      setStatus('已加载');
+    } catch (e) { setStatus('加载失败: ' + e.message); }
+  }
+  async function loadDashboard() {
+    try { S.dashboard = await api('/dashboard'); renderDashboard(); } catch { }
+  }
+
+  // ══════════════════ Dashboard ══════════════════
+  function renderDashboard() {
+    const d = S.dashboard;
+    const cards = [
+      ['今日销售', '¥ ' + yuan(d.todaySalesAmountCents)],
+      ['库存总值', '¥ ' + yuan(d.stockValueCents)],
+      ['商品数', d.skuCount],
+      ['低库存预警', d.lowStock, d.lowStock > 0 ? 'warn' : ''],
+      ['应收', '¥ ' + yuan(d.totalReceivableCents)],
+      ['应付', '¥ ' + yuan(d.totalPayableCents)],
+    ];
+    $('dash-cards').innerHTML = cards.map(([k, v, cls]) => `<div class="card"><div class="k">${k}</div><div class="v ${cls || ''}">${v}</div></div>`).join('');
+  }
+
+  // ══════════════════ Products ══════════════════
+  // 📸 视觉档案库渲染（2026-08-14）：列出含 key_features/图片的已建档商品
+  function renderVisionArchives() {
+    const box = $('vis-archives');
+    if (!box) return;
+    const cap = S.vision && S.vision.lastProbe;
+    const hint = $('vis-cap-hint');
+    if (hint) hint.textContent = cap ? `视觉能力：已探测（上次 ${cap.provider || ''} ${cap.model || ''}）` : '视觉能力：探测中…（识别功能可用时自动显示）';
+    const withFeat = S.products.filter((p) => (Array.isArray(p.key_features) && p.key_features.length) || (Array.isArray(p.images) && p.images.length));
+    if (!withFeat.length) {
+      box.innerHTML = '<div class="muted" style="padding:24px 0;text-align:center">暂无视觉档案。到「商品」页点「📤 上传图片建档」选图，AI 识别后自动生成特征档案。</div>';
+      return;
+    }
+    box.innerHTML = withFeat.map((p) => {
+      const img = (p.images || []).find((i) => i.primary) || (p.images || [])[0];
+      const feats = (p.key_features || []).slice(0, 4);
+      return `<div class="vis-arch-card" style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--border-default,#38383a);border-radius:10px;cursor:pointer" onclick="openProductDlg('${esc(p.id)}')">
+        ${img ? `<img src="${esc(img.url)}" style="width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--bg-inset,#141416)" />` : '<div style="width:64px;height:64px;border-radius:8px;background:var(--bg-inset,#141416);display:flex;align-items:center;justify-content:center;font-size:22px">🖼️</div>'}
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:13.5px">${esc(p.code)} ${esc(p.name)}</div>
+          <div style="font-size:12px;color:var(--text-tertiary,#98989d);margin:3px 0">${feats.length ? feats.map((f) => `· ${esc(f)}`).join('<br>') : '<span style="color:var(--warning,#f59e0b)">无特征（可拍图生成）</span>'}</div>
+          <div style="font-size:11px;color:var(--text-tertiary,#98989d)">${(p.aliases || []).slice(0, 5).map((a) => `<span style="background:rgba(99,102,241,.12);padding:0 6px;border-radius:999px;margin-right:4px">${esc(a)}</span>`).join('') || ''}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderProducts() {
+    const q = ($('prod-q').value || '').toLowerCase();
+    const type = $('prod-type').value;
+    const list = S.products.filter((p) => (type ? p.type === type : true) && (!q || (p.name || '').toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q) || (p.barcode || '').includes(q)));
+    $('prod-table').innerHTML = '<tr><th>图</th><th>编码</th><th>名称</th><th>类型</th><th>单位</th><th>进价</th><th>售价</th><th>库存</th><th>预警</th><th>状态</th><th>操作</th></tr>' +
+      list.map((p) => {
+        let qty = 0; for (const wh of Object.values(p.stock || {})) qty += wh.qty;
+        const typeLabel = p.type === 'assembly' ? '组合件' : p.type === 'component' ? '配件' : '普通';
+        return `<tr>
+          <td>${thumbHtml(p)}</td><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${typeLabel}</td><td>${esc(p.unit)}</td>
+          <td>${yuan(p.purchasePriceCents)}</td><td>${yuan(p.salePriceCents)}</td>
+          <td>${fmtQty(qty)}</td><td>${p.minStock || '-'}/${p.maxStock || '-'}</td>
+          <td>${p.isActive === false ? '<span class="muted">停用</span>' : '正常'}</td>
+          <td><button class="btn small" onclick="openProductDlg('${p.id}')" data-i18n="common.edit">编辑</button> ${p.type === 'assembly' ? `<button class="btn small" onclick="openBomDlg('${p.id}')">BOM</button>` : ''}</td>
+        </tr>`; }).join('');
+  }
+  function openPartnerDlg() {
+    S.dlg = { kind: 'partner' };
+    $('dlg-title').textContent = '新建往来单位';
+    $('dlg-body').innerHTML = `
+      <div class="form-row"><label>类型</label><select id="f-kind"><option value="supplier">供应商</option><option value="customer">客户</option></select></div>
+      <div class="form-row"><label>名称*</label><input id="f-pname" /></div>
+      <div class="form-row"><label>联系人</label><input id="f-pcontact" /><label>电话</label><input id="f-pphone" /></div>
+      <div class="form-row"><label>地址</label><input id="f-paddr" /></div>
+      <div class="form-row"><label>期初应收(元)</label><input id="f-prec" type="number" step="0.01" value="0" /><label>期初应付(元)</label><input id="f-ppay" type="number" step="0.01" value="0" /></div>`;
+    $('dlg-overlay').classList.remove('hidden');
+    $('dlg-save').textContent = '创建';
+  }
+  function openWarehouseDlg() {
+    S.dlg = { kind: 'warehouse' };
+    $('dlg-title').textContent = '新建仓库';
+    $('dlg-body').innerHTML = `
+      <div class="form-row"><label>名称*</label><input id="f-wname" /></div>
+      <div class="form-row"><label>编码</label><input id="f-wcode" /></div>`;
+    $('dlg-overlay').classList.remove('hidden');
+    $('dlg-save').textContent = '创建';
+  }
+  // ══════════════════ 批量导入（CSV） ══════════════════
+  const IMPORT_COLS = { product: '编码,名称,单位,类型,分类,进价(元),售价(元),最低库存,最高库存', partner: '类型,名称,联系人,电话,地址,期初应收(元),期初应付(元)', opening: '编码,数量,成本(元),仓库' };
+  const IMPORT_KIND_NAME = { product: '商品', partner: '往来单位', opening: '期初库存' };
+  function openImportDlg(kind) {
+    S.dlg = { kind: 'import', importKind: kind, preview: null, batchId: 'imp-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) };
+    $('dlg-title').textContent = '批量导入 · ' + IMPORT_KIND_NAME[kind];
+    $('dlg-body').innerHTML = `
+      <div class="muted" style="margin-bottom:8px">模板列：<code style="font-size:11px">${IMPORT_COLS[kind]}</code>（首行表头可省略；第 1 行即数据也识别）</div>
+      <div class="toolbar" style="margin-bottom:8px">
+        <button class="btn small" onclick="downloadTpl('${kind}')">下载模板</button>
+        <input type="file" id="imp-file" accept=".csv,.txt" style="display:none" onchange="readImportFile(this)" />
+        <button class="btn small" onclick="document.getElementById('imp-file').click()">选择CSV文件</button>
+        <button class="btn primary small" onclick="previewImport()">预览校验</button>
+      </div>
+      <textarea id="imp-text" rows="8" style="width:100%;background:var(--bg-elevated,#26262a);border:1px solid var(--border-default,#38383a);color:var(--text-primary,#f5f5f7);padding:8px;border-radius:8px;font-size:12px;font-family:monospace" placeholder="粘贴 CSV 文本，或选择文件自动填入"></textarea>
+      <div id="imp-preview" style="margin-top:10px"></div>`;
+    $('dlg-overlay').classList.remove('hidden');
+    $('dlg-save').textContent = '确认导入';
+    $('dlg-save').onclick = commitImport;
+  }
+  function downloadTpl(kind) {
+    const blob = new Blob([IMPORT_COLS[kind] + '\n'], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'hesi-import-' + kind + '.csv'; a.click();
+  }
+  function downloadExport(kind) {
+    // 独立 fetch：导出是二进制 CSV（api() 只解析 JSON，不能复用）
+    fetch('/api/inventory/export?kind=' + encodeURIComponent(kind), { credentials: 'same-origin' })
+      .then((r) => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const cd = r.headers.get('Content-Disposition') || '';
+        const m = /filename="([^"]+)"/.exec(cd);
+        const filename = m ? decodeURIComponent(m[1]) : 'hesi-export-' + kind + '.csv';
+        return r.blob().then((blob) => ({ blob, filename }));
+      })
+      .then(({ blob, filename }) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+      })
+      .catch((e) => alert('导出失败：' + e.message));
+  }
+  function readImportFile(input) {
+    const f = input.files && input.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { $('imp-text').value = r.result; };
+    r.readAsText(f, 'utf-8');
+  }
+  function previewImport() {
+    const csv = $('imp-text').value;
+    if (!csv.trim()) { $('dlg-error').textContent = '请先粘贴或选择 CSV'; return; }
+    api('/import/preview', { method: 'POST', body: JSON.stringify({ kind: S.dlg.importKind, csvText: csv }) }).then((d) => {
+      S.dlg.preview = d;
+      const rows = d.rows || [];
+      $('imp-preview').innerHTML = `<div class="muted" style="margin-bottom:6px">校验：成功 <span style="color:#4ade80">${d.summary.ok}</span> / 失败 <span style="color:#f09595">${d.summary.error}</span>${d.summary.skipped ? ' / 跳过(已存在) ' + d.summary.skipped : ''}</div>
+        <div style="max-height:200px;overflow:auto"><table><tr><th>行</th><th>数据</th><th>状态</th></tr>` +
+        rows.slice(0, 100).map((r) => `<tr><td>${r.line}</td><td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.data ? JSON.stringify(r.data) : '')}</td><td>${r.ok ? '<span style="color:#4ade80">✓</span>' : '<span style="color:#f09595">✗ ' + esc(r.error) + '</span>'}</td></tr>`).join('') +
+        (rows.length > 100 ? '<tr><td colspan="3" class="muted">仅显示前 100 行</td></tr>' : '') + '</table></div>';
+      $('dlg-error').textContent = '';
+    }).catch((e) => $('dlg-error').textContent = e.message);
+  }
+  function commitImport() {
+    if (!S.dlg.preview) { $('dlg-error').textContent = '请先预览校验'; return; }
+    if (S.dlg.preview.summary.ok === 0) { $('dlg-error').textContent = '没有可导入的有效行'; return; }
+    if (!confirm('确认导入 ' + S.dlg.preview.summary.ok + ' 行？（失败 ' + S.dlg.preview.summary.error + ' 行将跳过）')) return;
+    api('/import/commit', { method: 'POST', body: JSON.stringify({ kind: S.dlg.importKind, preview: S.dlg.preview, batchId: S.dlg.batchId }) }).then((d) => {
+      $('dlg-error').textContent = '';
+      $('imp-preview').innerHTML = '<div style="padding:10px;border:1px solid rgba(74,222,128,.4);border-radius:8px">✅ 导入完成：成功 ' + d.imported + '，跳过 ' + (d.skipped || 0) + '，失败 ' + (d.failed || 0) + (d.error ? '；错误：' + d.error : '') + '</div>';
+      loadAll();
+    }).catch((e) => $('dlg-error').textContent = e.message);
+  }
+  function openProductDlg(id) {
+    const p = id ? S.products.find((x) => x.id === id) : null;
+    S.dlg = { kind: 'product', id: id || null, product: p || null };
+    $('dlg-title').textContent = p ? '编辑商品' : '新建商品';
+    $('dlg-body').innerHTML = `
+      <div class="form-row"><label>编码*</label><input id="f-code" value="${esc(p ? p.code : '')}" ${p ? 'disabled' : ''} /></div>
+      <div class="form-row"><label>名称*</label><input id="f-name" value="${esc(p ? p.name : '')}" /></div>
+      <div class="form-row"><label>类型</label><select id="f-type"><option value="normal" ${p && p.type === 'normal' ? 'selected' : ''}>普通</option><option value="assembly" ${p && p.type === 'assembly' ? 'selected' : ''}>组合件</option><option value="component" ${p && p.type === 'component' ? 'selected' : ''}>配件</option></select>
+        <label>分类</label><select id="f-category"><option value="">（无）</option>${(S.categories || []).map((c) => `<option value="${c.id}" ${p && p.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        <label>单位</label><input id="f-unit" style="flex:0 0 80px" value="${esc(p ? p.unit : '个')}" /></div>
+      <div class="form-row"><label>条码</label><input id="f-barcode" value="${esc(p ? p.barcode : '')}" /><button class="btn small" type="button" onclick="scanBarcodeToField()">📷 扫条码</button></div>
+      <div class="form-row"><label>进价(元)</label><input id="f-buy" type="number" step="0.01" value="${p ? (p.purchasePriceCents / 100) : ''}" /><label>售价(元)</label><input id="f-sale" type="number" step="0.01" value="${p ? (p.salePriceCents / 100) : ''}" /></div>
+      <div class="form-row"><label>预警线</label><input id="f-min" type="number" style="flex:0 0 90px" value="${p ? p.minStock : ''}" /><label>上限</label><input id="f-max" type="number" style="flex:0 0 90px" value="${p ? p.maxStock : ''}" /></div>
+      <hr style="border:none;border-top:1px solid var(--border-default,#26262a);margin:10px 0" />
+      <div class="form-row"><label>商品图片</label>
+        <input type="file" id="f-img-file" accept="image/*" capture="environment" style="display:none" onchange="onPickImage(this)" />
+        <button class="btn small" type="button" onclick="$('f-img-file').click()">📷 拍照</button>
+        <input type="file" id="f-img-file2" accept="image/*" multiple style="display:none" onchange="onPickImage(this)" />
+        <button class="btn small" type="button" onclick="$('f-img-file2').click()">＋ 选图</button>
+        <span class="muted" style="font-size:11px">最长边≤1280px、单图≤500KB、最多20张</span>
+      </div>
+      <div id="f-img-grid" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div>
+      <div class="form-row"><label>AI 识别</label>
+        <button class="btn small primary" type="button" onclick="aiIdentify()">🤖 AI 识别</button>
+        <button class="btn small" type="button" onclick="genFeaturesForCurrent()">🤖 AI 生成特征</button>
+        <span class="muted" style="font-size:11px">识别=当前会话模型探测式调用；特征生成需商品已有图片</span>
+      </div>
+      <div class="form-row"><label>特征描述</label><textarea id="f-features" rows="5" placeholder="每行一条，如：&#10;圆形主体，直径约25mm&#10;银色金属材质，表面光滑无凸起" style="flex:1;min-width:200px">${esc((p && p.key_features || []).join('\n'))}</textarea></div>
+      <div id="f-features-hint" class="muted" style="font-size:11px;margin:-6px 0 8px 82px"></div>
+      <input type="hidden" id="f-features-source" value="" />
+      <div class="form-row"><label>别称</label><input id="f-aliases" value="${esc((p && p.aliases || []).join(', '))}" placeholder="逗号分隔，如：圆钮, 按钮A, 001" /></div>`;
+    $('dlg-overlay').classList.remove('hidden');
+    $('dlg-save').textContent = p ? '保存' : '创建';
+    renderImageGrid();
+  }
+  function openBomDlg(productId) {
+    const p = S.products.find((x) => x.id === productId);
+    S.dlg = { kind: 'bom', productId };
+    $('dlg-title').textContent = 'BOM 配方 — ' + p.name;
+    const comps = S.products.filter((x) => x.type === 'component' || x.type === 'normal');
+    $('dlg-body').innerHTML = `
+      <div class="muted" style="margin-bottom:10px">每 1 件成品消耗的配件清单（过账时自动扣减配件、入库成品）</div>
+      <div id="bom-rows"></div>
+      <div class="toolbar" style="margin-top:8px"><button class="btn" onclick="addBomRow()">＋ 添加配件</button></div>`;
+    S.dlg.bomItems = [];
+    addBomRow();
+    $('dlg-overlay').classList.remove('hidden');
+    $('dlg-save').textContent = '保存配方';
+  }
+  function addBomRow() {
+    const opts = S.products.filter((x) => x.type === 'component' || x.type === 'normal').map((x) => `<option value="${x.id}">${esc(x.name)}（${esc(x.code)}）</option>`).join('');
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;align-items:center';
+    wrap.innerHTML = `<select style="flex:1">${opts}</select><input type="number" min="0.01" step="0.01" style="width:90px" placeholder="用量" /><button class="btn small danger" onclick="this.parentElement.remove()">删</button>`;
+    $('bom-rows').appendChild(wrap);
+  }
+
+  // ══════════════════ 商品图片（v0.8.0 增量） ══════════════════
+  function primaryImage(p) { return (p.images || []).find((i) => i.primary) || (p.images || [])[0] || null; }
+  function thumbHtml(p) {
+    const im = primaryImage(p);
+    if (!im) return `<img src="${IMG_PLACEHOLDER}" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:6px" />`;
+    return `<img src="${esc(im.url)}" loading="lazy" alt="" style="width:36px;height:36px;object-fit:cover;border-radius:6px" />`;
+  }
+  function syncDlgProduct(p) {
+    S.dlg.product = p;
+    const i = S.products.findIndex((x) => x.id === p.id);
+    if (i >= 0) S.products[i] = p;
+  }
+  function renderImageGrid() {
+    const wrap = $('f-img-grid'); if (!wrap) return;
+    const imgs = (S.dlg && S.dlg.product && S.dlg.product.images) || [];
+    if (!imgs.length) { wrap.innerHTML = '<span class="muted">暂无图片，拍照/选图上传（保存商品后可上传）</span>'; return; }
+    wrap.innerHTML = imgs.map((im) => {
+      const isPrimary = !!im.primary;
+      const labelOpts = Object.entries(IMG_LABELS).map(([v, t]) => `<option value="${v}" ${im.label === v ? 'selected' : ''}>${t}</option>`).join('');
+      return `<div style="border:1px solid var(--border-default,#38383a);border-radius:10px;padding:8px;width:132px;text-align:center">
+        <div style="position:relative">
+          <img src="${esc(im.url)}" alt="" style="width:112px;height:112px;object-fit:cover;border-radius:8px;background:var(--bg-ground,#0a0a0b)" />
+          ${isPrimary ? '<span style="position:absolute;top:4px;left:4px;background:rgba(99,102,241,.9);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px">★主图</span>' : ''}
+        </div>
+        <select style="width:100%;margin-top:6px;font-size:12px" onchange="updateImageLabel('${esc(im.id)}', this.value)">${labelOpts}<option value="">无标签</option></select>
+        <div style="display:flex;gap:4px;margin-top:6px;justify-content:center">
+          ${isPrimary ? '' : `<button class="btn small" type="button" onclick="setImagePrimary('${esc(im.id)}')">设主图</button>`}
+          <button class="btn small danger" type="button" onclick="deleteImage('${esc(im.id)}')">删</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  async function onPickImage(input) {
+    const files = Array.from(input.files || []);
+    input.value = '';
+    if (!S.dlg || !S.dlg.id) { alert('请先保存商品再上传图片'); return; }
+    for (const f of files) {
+      try {
+        const blob = await compressImage(f);
+        const d = await uploadProductImage(blob, '');
+        if (d.product) syncDlgProduct(d.product);
+        renderImageGrid();
+        renderProducts(); renderStockTable();
+      } catch (e) { alert('上传失败：' + e.message); }
+    }
+  }
+  function loadImageBitmap(file) {
+    if ('createImageBitmap' in window) return createImageBitmap(file);
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('图片解码失败')); };
+      img.src = url;
+    });
+  }
+  function hasTransparency(bmp) {
+    // 抽样检测透明像素：缩到 64px 小图读 alpha 通道，含透明 → webp（保留透明）
+    const w = bmp.width || 0, h = bmp.height || 0;
+    if (!w || !h) return false;
+    const c = document.createElement('canvas');
+    c.width = Math.min(w, 64); c.height = Math.min(h, 64);
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(bmp, 0, 0, c.width, c.height);
+    try {
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
+    } catch { /* 跨域/tainted canvas → 按不透明处理 */ }
+    return false;
+  }
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('图片压缩失败'))), mime, quality);
+    });
+  }
+  // v0.8.0 增量：compressImage 参数化 maxSide（默认 1280；识别传 768 压小图控 token）
+  async function compressImage(file, maxSide) {
+    const side = Number(maxSide) > 0 ? Number(maxSide) : IMG_MAX_SIDE;
+    let bmp;
+    try { bmp = await loadImageBitmap(file); } catch (e) { throw new Error('无法读取图片：' + e.message); }
+    const w = bmp.width || 0, h = bmp.height || 0;
+    if (!w || !h) throw new Error('图片尺寸无效');
+    const scale = Math.min(1, side / Math.max(w, h)); // 最长边 ≤maxSide 等比缩放
+    const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = cw; canvas.height = ch;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bmp, 0, 0, cw, ch);
+    const mime = hasTransparency(bmp) ? 'image/webp' : 'image/jpeg'; // 透明图走 webp
+    let blob = await canvasToBlob(canvas, mime, IMG_QUALITY_STEPS[0]);
+    for (let i = 1; i < IMG_QUALITY_STEPS.length && blob.size > IMG_MAX_BYTES; i++) {
+      blob = await canvasToBlob(canvas, mime, IMG_QUALITY_STEPS[i]); // 依次降质 0.7/0.6/0.5
+    }
+    if (blob.size > IMG_MAX_BYTES) throw new Error('图片过大，请换一张（压缩后仍超过 500KB）');
+    return blob;
+  }
+  async function uploadProductImage(blob, label) {
+    // multipart 不能走 api()（其强制 Content-Type: application/json），须单独 fetch
+    const fd = new FormData();
+    // 2026-08-14：文件名扩展名按实际图片类型（png/jpg/webp）——此前统一
+    // product.jpg，png 内容配 .jpg 名 → 后端魔数校验失败（"仅支持 jpg/png/webp"）。
+    const type = String(blob.type || '').toLowerCase();
+    const fext = type.includes('png') ? 'png' : (type.includes('webp') ? 'webp' : 'jpg');
+    fd.append('file', blob, 'product.' + fext);
+    fd.append('label', label || '');
+    const r = await fetch('/api/inventory/products/' + S.dlg.id + '/images', { method: 'POST', body: fd, credentials: 'same-origin' });
+    const d = await r.json().catch(() => ({ ok: false, error: 'HTTP ' + r.status }));
+    if (!d.ok) throw new Error(d.error || ('HTTP ' + r.status));
+    return d;
+  }
+  async function updateImageLabel(imageId, label) {
+    if (!S.dlg || !S.dlg.product) return;
+    const im = (S.dlg.product.images || []).find((x) => x.id === imageId);
+    if (!im) return;
+    im.label = IMG_LABELS[label] ? label : '';
+    try {
+      // 标签持久化走 PUT /products/:id 的 images[] 字段（服务端 toImageRecord 归一）
+      const d = await api('/products/' + S.dlg.id, { method: 'PUT', body: JSON.stringify({ images: S.dlg.product.images }) });
+      syncDlgProduct(d.product);
+    } catch (e) { alert('保存标签失败：' + e.message); }
+    renderImageGrid();
+  }
+  async function setImagePrimary(imageId) {
+    try {
+      const d = await api('/products/' + S.dlg.id + '/images/' + imageId + '/primary', { method: 'POST' });
+      syncDlgProduct(d.product);
+      renderImageGrid(); renderProducts(); renderStockTable();
+    } catch (e) { alert('设主图失败：' + e.message); }
+  }
+  async function deleteImage(imageId) {
+    if (!confirm('删除该图片？删除后不可恢复。')) return;
+    try {
+      const d = await api('/products/' + S.dlg.id + '/images/' + imageId, { method: 'DELETE' });
+      syncDlgProduct(d.product);
+      renderImageGrid(); renderProducts(); renderStockTable();
+    } catch (e) { alert('删除失败：' + e.message); }
+  }
+  // v0.8.0 增量：aiIdentify() 已移至 inventory-vision.js（识别按钮常显，能力探测式）。
+
+  // ══════════════════ 扫码定位（P0-3/P1-1） ══════════════════
+  let _scanStream = null;
+  let _scanTimer = null;
+  let _scanOnDetected = null;
+  function scanBarcode() {
+    if ('BarcodeDetector' in window) { startCameraScan(null); return; }
+    promptBarcodeInput('');
+  }
+  function scanBarcodeToField() {
+    if ('BarcodeDetector' in window) {
+      startCameraScan((code) => { const f = $('f-barcode'); if (f) f.value = code; });
+      return;
+    }
+    const v = prompt('请输入/扫描条码：', $('f-barcode').value || '');
+    if (v != null) $('f-barcode').value = v.trim();
+  }
+  async function startCameraScan(onDetected) {
+    _scanOnDetected = onDetected || null;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      _scanStream = stream;
+      $('dlg-title').textContent = '扫描商品条码';
+      $('dlg-body').innerHTML = `
+        <div style="text-align:center">
+          <video id="scan-video" autoplay playsinline muted style="width:100%;max-width:480px;border-radius:12px;background:#000"></video>
+          <div class="muted" style="margin-top:8px">对准条码自动识别；也可
+            <button class="btn small" type="button" onclick="cancelCameraScan()" data-i18n="common.cancel">取消</button>
+          </div>
+        </div>`;
+      $('dlg-overlay').classList.remove('hidden');
+      $('dlg-save').textContent = '取消';
+      $('dlg-save').onclick = cancelCameraScan;
+      const video = $('scan-video');
+      video.srcObject = stream;
+      await video.play();
+      const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'upc_a', 'upc_e', 'qr_code'] });
+      let scanning = true;
+      const tick = async () => {
+        if (!scanning || !video.readyState) return;
+        try {
+          const codes = await detector.detect(video);
+          if (codes && codes.length && codes[0].rawValue) {
+            scanning = false;
+            stopCameraScan();
+            const code = String(codes[0].rawValue).trim();
+            if (_scanOnDetected) { _scanOnDetected(code); } else { handleBarcodeResult(code); }
+            return;
+          }
+        } catch { /* 单帧识别失败，继续下一帧 */ }
+        _scanTimer = setTimeout(tick, 300);
+      };
+      _scanTimer = setTimeout(tick, 300);
+    } catch (e) {
+      alert('无法打开摄像头（' + e.message + '），请使用条码输入');
+      if (_scanOnDetected) { const v = prompt('请输入/扫描条码：', ''); if (v != null) _scanOnDetected(v.trim()); }
+      else promptBarcodeInput('');
+    }
+  }
+  function stopCameraScan() {
+    if (_scanTimer) { clearTimeout(_scanTimer); _scanTimer = null; }
+    if (_scanStream) { _scanStream.getTracks().forEach((t) => t.stop()); _scanStream = null; }
+    $('dlg-save').onclick = dlgSave;
+  }
+  function cancelCameraScan() { stopCameraScan(); closeDlg(); }
+  function promptBarcodeInput(prefill) {
+    $('dlg-title').textContent = '输入条码';
+    $('dlg-body').innerHTML = `
+      <div class="form-row"><label>条码</label><input id="bc-input" value="${esc(prefill || '')}" placeholder="扫码枪直接扫描或手动输入，回车提交" /></div>
+      <div class="muted">扫码枪 = 键盘输入 + 回车；手机摄像头不可用时可手动输入</div>`;
+    $('dlg-overlay').classList.remove('hidden');
+    $('dlg-save').textContent = '查找';
+    $('dlg-save').onclick = () => handleBarcodeResult($('bc-input').value);
+    const inp = $('bc-input');
+    inp.focus();
+    inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') handleBarcodeResult(inp.value); });
+  }
+  async function handleBarcodeResult(raw) {
+    const barcode = String(raw || '').trim();
+    if (!barcode) { alert('条码为空，请重新输入'); return; }
+    $('dlg-save').onclick = dlgSave;
+    let res;
+    try {
+      res = await fetch('/api/inventory/products/barcode/' + encodeURIComponent(barcode), { credentials: 'same-origin' });
+    } catch (e) { alert('扫码查询失败：' + e.message); return; }
+    if (res.status === 200) {
+      const d = await res.json();
+      openProductDlg(d.product.id); // 命中 → 打开该商品编辑弹窗
+      setTimeout(focusImageArea, 100); // P1-1：自动聚焦图片区，少一次点击
+    } else if (res.status === 404) {
+      if (confirm('未找到该条码商品：' + barcode + '\n是否一键新建商品？')) {
+        openProductDlg(null);
+        const bc = $('f-barcode'); if (bc) bc.value = barcode; // 预填条码
+        setTimeout(focusImageArea, 100);
+      } else {
+        closeDlg();
+      }
+    } else {
+      const d = await res.json().catch(() => ({}));
+      alert(d.error || ('HTTP ' + res.status));
+    }
+  }
+  function focusImageArea() {
+    const grid = $('f-img-grid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const btn = $('f-img-file');
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
+  // ══════════════════ Documents ══════════════════
+  function renderDocs(kind) {
+    const typeSel = kind === 'purchase' ? $('pu-type') : $('sa-type');
+    const from = kind === 'purchase' ? $('pu-from').value : $('sa-from').value;
+    const to = kind === 'purchase' ? $('pu-to').value : $('sa-to').value;
+    const types = kind === 'purchase' ? ['purchase_order', 'purchase_receipt', 'purchase_return'] : ['sales_order', 'sales_shipment', 'sales_return'];
+    api('/documents?limit=200' + (typeSel.value ? '&type=' + typeSel.value : '') + (from ? '&from=' + from : '') + (to ? '&to=' + to : '')).then((d) => {
+      S.documents = d.items || [];
+      const tbl = kind === 'purchase' ? $('pu-table') : $('sa-table');
+      const list = S.documents.filter((x) => types.includes(x.type));
+      tbl.innerHTML = '<tr><th>单号</th><th>类型</th><th>日期</th><th>往来单位</th><th>金额</th><th>状态</th><th>操作</th></tr>' +
+        (list.length ? list.map((d) => {
+          const partner = S.partners.find((p) => p.id === d.partnerId);
+          return `<tr>
+            <td>${esc(d.no)}</td><td>${DOC_NAMES[d.type] || d.type}</td><td>${esc(d.date)}</td>
+            <td>${esc(partner ? partner.name : (d.partnerId || '—'))}</td>
+            <td class="right">${yuan(d.totals ? d.totals.amountCents : 0)}</td>
+            <td><span class="badge ${d.status}">${d.status === 'draft' ? '草稿' : d.status === 'posted' ? '已过账' : '已作废'}</span></td>
+            <td>${d.status === 'draft' ? `<button class="btn small" onclick="postDoc('${d.id}')">过账</button> <button class="btn small" onclick="openDocDlg(null, '${d.id}')" data-i18n="common.edit">编辑</button> <button class="btn small danger" onclick="delDoc('${d.id}')">删</button>` : `<button class="btn small" onclick="openDocDetail('${d.id}')">查看</button> ${d.status === 'posted' ? `<button class="btn small danger" onclick="voidDoc('${d.id}')">作废</button>` : ''}`}</td>
+          </tr>`; }).join('') : '<tr><td colspan="7" class="empty">暂无单据</td></tr>');
+    }).catch((e) => setStatus(e.message));
+  }
+  function openDocDlg(preType, editId) {
+    const edit = editId ? S.documents.find((x) => x.id === editId) : null;
+    S.dlg = { kind: 'doc', edit: edit || null };
+    $('dlg-title').textContent = edit ? '编辑单据 ' + edit.no : '新建单据';
+    const typeOpts = Object.entries(DOC_NAMES).map(([k, v]) => `<option value="${k}" ${edit && edit.type === k ? 'selected' : ''}>${v}</option>`).join('');
+    const partnerOpts = S.partners.map((p) => `<option value="${p.id}">${esc(p.name)}（${p.kind === 'supplier' ? '供应商' : '客户'}）</option>`).join('');
+    const whOpts = Object.values(S.warehouses).map((w) => `<option value="${w.id}">${esc(w.name)}</option>`).join('');
+    $('dlg-body').innerHTML = `
+      <div class="form-row"><label>类型*</label><select id="f-type" onchange="syncDocDlg()">${typeOpts}</select>
+        <label>日期</label><input id="f-date" type="date" value="${edit ? edit.date : new Date().toISOString().slice(0, 10)}" /></div>
+      <div class="form-row"><label>往来单位</label><select id="f-partner"><option value="">（无）</option>${partnerOpts}</select></div>
+      <div class="form-row" id="f-wh-row"><label>仓库</label><select id="f-wh">${whOpts}</select>
+        <span id="f-to-wh-wrap" style="display:none"><label>入仓</label><select id="f-to-wh">${whOpts}</select></span></div>
+      <div class="form-row"><label>备注</label><input id="f-remark" value="${esc(edit ? edit.remark : '')}" /></div>
+      <div class="form-row"><label>明细</label><button class="btn small" onclick="addDocRow()">＋ 添加行</button></div>
+      <table class="items-table" id="doc-items"><tr><th>商品</th><th style="width:80px">数量</th><th style="width:100px">单价(元)</th><th style="width:110px">金额</th><th></th></tr></table>
+      <div class="muted" style="text-align:right;margin-top:6px">合计：<span id="doc-total">0.00</span> 元</div>`;
+    S.dlg.rows = [];
+    if (edit && edit.items.length) edit.items.forEach((it) => addDocRow(it));
+    else addDocRow();
+    if (edit) {
+      $('f-partner').value = edit.partnerId || '';
+      $('f-wh').value = edit.warehouseId || '';
+      if (edit.toWarehouseId) { $('f-to-wh').value = edit.toWarehouseId; }
+      $('f-remark').value = edit.remark || '';
+    }
+    syncDocDlg();
+    $('dlg-overlay').classList.remove('hidden');
+    $('dlg-save').textContent = edit ? '保存草稿' : '创建草稿';
+  }
+  function syncDocDlg() {
+    const type = $('f-type').value;
+    const toWrap = $('f-to-wh-wrap');
+    if (toWrap) toWrap.style.display = type === 'transfer' ? '' : 'none';
+    const partnerRow = $('f-partner').parentElement;
+    const needPartner = ['purchase_order', 'purchase_receipt', 'purchase_return', 'sales_order', 'sales_shipment', 'sales_return', 'receipt', 'payment', 'opening'].includes(type);
+    partnerRow.style.display = needPartner ? '' : 'none';
+    const needWh = ['purchase_receipt', 'purchase_return', 'sales_shipment', 'sales_return', 'transfer', 'stocktake', 'adjustment', 'opening', 'assembly', 'disassembly'].includes(type);
+    $('f-wh-row').style.display = needWh ? '' : 'none';
+    if (type === 'receipt' || type === 'payment') {
+      // 收付款：只一行金额（金额行=数量1*单价）
+      $('doc-items').innerHTML = '<tr><td class="muted">收付款金额</td><td><input type="hidden" value="1" /><span>1</span></td><td><input id="pay-amt" type="number" step="0.01" placeholder="金额(元)" /></td><td><span id="pay-amt-show">0.00</span></td><td></td></tr>';
+      const inp = $('pay-amt'); if (inp) inp.oninput = () => { $('pay-amt-show').textContent = (Number(inp.value) || 0).toFixed(2); $('doc-total').textContent = (Number(inp.value) || 0).toFixed(2); };
+    }
+  }
+  function addDocRow(it) {
+    const tbody = $('doc-items'); if (!tbody) return;
+    const row = document.createElement('tr');
+    const opts = S.products.filter((p) => p.isActive !== false).map((p) => `<option value="${p.id}" ${it && it.productId === p.id ? 'selected' : ''}>${esc(p.name)}（${esc(p.code)}）</option>`).join('');
+    row.innerHTML = `<td><select class="row-prod">${opts}</select></td>
+      <td><input class="row-qty" type="number" min="0.01" step="0.01" value="${it ? it.qty : ''}" /></td>
+      <td><input class="row-price" type="number" step="0.01" value="${it ? (it.unitPriceCents / 100) : ''}" oninput="calcDocTotal()" /></td>
+      <td class="row-amt right">0.00</td><td><button class="btn small danger" onclick="this.closest('tr').remove();calcDocTotal()">删</button></td>`;
+    row.querySelector('.row-prod').addEventListener('change', () => {
+      const p = S.products.find((x) => x.id === row.querySelector('.row-prod').value);
+      if (p && !row.querySelector('.row-price').value) {
+        const dlgType = $('f-type').value;
+        row.querySelector('.row-price').value = ((dlgType.startsWith('purchase') ? p.purchasePriceCents : p.salePriceCents) / 100);
+        calcDocTotal();
+      }
+    });
+    row.querySelector('.row-qty').addEventListener('input', calcDocTotal);
+    row.querySelector('.row-price').addEventListener('input', calcDocTotal);
+    tbody.appendChild(row);
+  }
+  function calcDocTotal() {
+    let total = 0;
+    document.querySelectorAll('#doc-items tr').forEach((tr) => {
+      const q = Number(tr.querySelector('.row-qty') ? tr.querySelector('.row-qty').value : 0);
+      const pr = Number(tr.querySelector('.row-price') ? tr.querySelector('.row-price').value : 0);
+      const amt = q * pr;
+      const el = tr.querySelector('.row-amt'); if (el) el.textContent = amt.toFixed(2);
+      total += amt;
+    });
+    const t = $('doc-total'); if (t) t.textContent = total.toFixed(2);
+  }
+  function dlgSave() {
+    const k = S.dlg.kind;
+    const err = $('dlg-error');
+    if (k === 'product') {
+      const body = { name: $('f-name').value.trim(), code: $('f-code').value.trim(), type: $('f-type').value, categoryId: $('f-category') ? $('f-category').value : '', unit: $('f-unit').value.trim(), barcode: $('f-barcode').value.trim(), purchasePriceCents: Math.round((Number($('f-buy').value) || 0) * 100), salePriceCents: Math.round((Number($('f-sale').value) || 0) * 100), minStock: Number($('f-min').value) || 0, maxStock: Number($('f-max').value) || 0 };
+      // v0.8.0 增量：key_features（每行一条）+ aliases（逗号分隔）+ keyFeaturesSource（AI 生成来源标记）
+      const fea = $('f-features');
+      if (fea) body.key_features = fea.value.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+      const ali = $('f-aliases');
+      if (ali) body.aliases = ali.value.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+      const srcEl = $('f-features-source');
+      if (srcEl && srcEl.value) { try { body.keyFeaturesSource = JSON.parse(srcEl.value); } catch { /* 忽略非法来源 */ } }
+      if (!body.name || !body.code) { err.textContent = '编码和名称必填'; return; }
+      const req = S.dlg.id ? api('/products/' + S.dlg.id, { method: 'PUT', body: JSON.stringify(body) }) : api('/products', { method: 'POST', body: JSON.stringify(body) });
+      req.then((d) => {
+        // 新建商品：回填 S.dlg.id/product，使图片区可立即上传（上传接口需要商品已存在）
+        if (d.product) { S.dlg.id = S.dlg.id || d.product.id; S.dlg.product = d.product; }
+        return loadAll();
+      }).then(() => { if (S.dlg && S.dlg.kind === 'product' && S.dlg.id) renderImageGrid(); })
+        .catch((e) => err.textContent = e.message);
+    } else if (k === 'partner') {
+      const body = { kind: $('f-kind').value, name: $('f-pname').value.trim(), contact: $('f-pcontact').value.trim(), phone: $('f-pphone').value.trim(), address: $('f-paddr').value.trim(), openingReceivableCents: Math.round((Number($('f-prec').value) || 0) * 100), openingPayableCents: Math.round((Number($('f-ppay').value) || 0) * 100) };
+      if (!body.name) { err.textContent = '名称必填'; return; }
+      api('/partners', { method: 'POST', body: JSON.stringify(body) }).then(() => { closeDlg(); loadAll(); setStatus('往来单位已创建'); }).catch((e) => err.textContent = e.message);
+    } else if (k === 'warehouse') {
+      const body = { name: $('f-wname').value.trim(), code: $('f-wcode').value.trim() };
+      if (!body.name) { err.textContent = '仓库名称必填'; return; }
+      api('/warehouses', { method: 'POST', body: JSON.stringify(body) }).then(() => { closeDlg(); loadAll(); setStatus('仓库已创建'); }).catch((e) => err.textContent = e.message);
+    } else if (k === 'bom') {
+      const items = [];
+      document.querySelectorAll('#bom-rows > div').forEach((row) => {
+        const pid = row.querySelector('select').value;
+        const qty = Number(row.querySelector('input[type=number]').value);
+        if (pid && qty > 0) items.push({ componentId: pid, qty });
+      });
+      api('/boms/' + S.dlg.productId, { method: 'PUT', body: JSON.stringify({ items }) }).then(() => { closeDlg(); setStatus('配方已保存'); }).catch((e) => err.textContent = e.message);
+    } else if (k === 'doc') {
+      const type = $('f-type').value;
+      const items = [];
+      if (type === 'receipt' || type === 'payment') {
+        const amt = Math.round((Number($('pay-amt') ? $('pay-amt').value : 0) || 0) * 100);
+        if (!(amt > 0)) { err.textContent = '金额必须大于 0'; return; }
+        // 收付款不绑定商品：占位行仅承载金额（服务端 stock:'none' 跳过商品校验）
+        items.push({ productId: '', qty: 1, unitPriceCents: amt });
+      } else {
+        document.querySelectorAll('#doc-items tr').forEach((tr) => {
+          const prod = tr.querySelector('.row-prod'); if (!prod) return;
+          const qty = Number(tr.querySelector('.row-qty').value);
+          const price = Number(tr.querySelector('.row-price').value);
+          if (prod.value && qty > 0) items.push({ productId: prod.value, qty, unitPriceCents: Math.round(price * 100) });
+        });
+      }
+      if (!items.length) { err.textContent = '至少 1 条有效明细'; return; }
+      const body = { type, date: $('f-date').value, partnerId: $('f-partner').value, warehouseId: $('f-wh').value, toWarehouseId: (type === 'transfer' && $('f-to-wh')) ? $('f-to-wh').value : '', remark: $('f-remark').value.trim(), items };
+      const req = S.dlg.edit ? api('/documents/' + S.dlg.edit.id, { method: 'PUT', body: JSON.stringify(body) }) : api('/documents', { method: 'POST', body: JSON.stringify(body) });
+      req.then((d) => { closeDlg(); setStatus(d.document ? '已创建草稿 ' + d.document.no : '已保存'); renderDocs(S.view === 'purchase' ? 'purchase' : 'sales'); }).catch((e) => err.textContent = e.message);
+    }
+  }
+  function postDoc(id) { if (!confirm('确认过账？过账后不可修改。')) return; api('/documents/' + id + '/post', { method: 'POST' }).then(() => { setStatus('已过账'); renderDocs(S.view === 'purchase' ? 'purchase' : 'sales'); loadDashboard(); }).catch((e) => alert('过账失败: ' + e.message)); }
+  function voidDoc(id) { const reason = prompt('作废原因（必填）：'); if (!reason) return; api('/documents/' + id + '/void', { method: 'POST', body: JSON.stringify({ reason }) }).then(() => { setStatus('已作废（红冲）'); renderDocs(S.view === 'purchase' ? 'purchase' : 'sales'); loadDashboard(); }).catch((e) => alert('作废失败: ' + e.message)); }
+  function delDoc(id) { if (!confirm('删除草稿？')) return; api('/documents/' + id, { method: 'DELETE' }).then(() => { renderDocs(S.view === 'purchase' ? 'purchase' : 'sales'); }).catch((e) => alert(e.message)); }
+  function openDocDetail(id) {
+    api('/documents/' + id).then((d) => {
+      const doc = d.document;
+      const partner = S.partners.find((p) => p.id === doc.partnerId);
+      $('dlg-title').textContent = doc.no;
+      $('dlg-body').innerHTML = `
+        <div class="form-row"><label>类型</label><span>${DOC_NAMES[doc.type] || doc.type}</span><label>状态</label><span class="badge ${doc.status}">${doc.status}</span></div>
+        <div class="form-row"><label>日期</label><span>${esc(doc.date)}</span><label>往来</label><span>${esc(partner ? partner.name : '—')}</span></div>
+        <table class="items-table"><tr><th>商品</th><th>数量</th><th>单价(元)</th><th>金额</th></tr>
+        ${doc.items.map((it) => { const p = S.products.find((x) => x.id === it.productId); return `<tr><td>${esc(p ? p.name : it.productId)}</td><td>${fmtQty(it.qty)}</td><td>${yuan(it.unitPriceCents)}</td><td>${yuan(it.amountCents)}</td></tr>`; }).join('')}</table>
+        <div class="muted" style="text-align:right;margin-top:6px">合计：${yuan(doc.totals ? doc.totals.amountCents : 0)} 元</div>
+        ${doc.voidReason ? `<div class="muted">作废原因：${esc(doc.voidReason)}</div>` : ''}`;
+      $('dlg-save').textContent = '关闭';
+      $('dlg-save').onclick = closeDlg;
+      $('dlg-overlay').classList.remove('hidden');
+    }).catch((e) => alert(e.message));
+  }
+  function closeDlg() { $('dlg-overlay').classList.add('hidden'); S.dlg = null; $('dlg-save').onclick = dlgSave; }
+  $('dlg-overlay').addEventListener('click', (e) => { if (e.target === $('dlg-overlay')) closeDlg(); });
+
+  // ══════════════════ Stock ══════════════════
+  function renderStockTable() {
+    const q = ($('st-q').value || '').toLowerCase();
+    const list = S.products.filter((p) => !q || (p.name || '').toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q));
+    $('stock-table').innerHTML = '<tr><th>图</th><th>编码</th><th>名称</th><th>单位</th>' + Object.keys(S.warehouses).map((w) => `<th>${esc(S.warehouses[w].name)}</th>`).join('') + '<th>合计</th><th>成本</th></tr>' +
+      list.map((p) => {
+        let total = 0, value = 0;
+        const cells = Object.keys(S.warehouses).map((wid) => {
+          const s = (p.stock || {})[wid]; const qty = s ? s.qty : 0;
+          total += qty; value += qty * (s ? s.avgCostCents : 0);
+          return `<td>${fmtQty(qty)}</td>`;
+        }).join('');
+        return `<tr><td>${thumbHtml(p)}</td><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.unit)}</td>${cells}<td>${fmtQty(total)}</td><td>${yuan(value)}</td></tr>`;
+      }).join('');
+  }
+  function renderMovements() {
+    const q = ($('mv-q').value || '').toLowerCase();
+    const from = $('mv-from').value, to = $('mv-to').value;
+    api('/movements?limit=200' + (from ? '&from=' + from : '') + (to ? '&to=' + to : '')).then((d) => {
+      const items = (d.items || []).filter((m) => !q || m.productId.includes(q) || (S.products.find((p) => p.id === m.productId) || {}).name.toLowerCase().includes(q));
+      $('mv-table').innerHTML = '<tr><th>时间</th><th>单号</th><th>类型</th><th>商品</th><th>仓</th><th>方向</th><th>数量</th><th>单价(元)</th><th>结存</th></tr>' +
+        (items.length ? items.map((m) => { const p = S.products.find((x) => x.id === m.productId); return `<tr><td>${esc((m.createdAt || '').slice(0, 19).replace('T', ' '))}</td><td>${esc(m.docNo)}</td><td>${DOC_NAMES[m.docType] || m.docType}</td><td>${esc(p ? p.name : m.productId)}</td><td>${esc(m.warehouseId)}</td><td style="color:${m.direction === 'in' ? '#4ade80' : '#f09595'}">${m.direction === 'in' ? '入' : '出'}</td><td>${fmtQty(m.qty)}</td><td>${yuan(m.unitCostCents)}</td><td>${fmtQty(m.balanceAfter)}</td></tr>`; }).join('') : '<tr><td colspan="9" class="empty">暂无流水</td></tr>');
+    }).catch(() => {});
+  }
+
+  // ══════════════════ Accounts ══════════════════
+  function renderAccounts() {
+    api('/reports/accounts').then((d) => {
+      const list = S.partners.filter((p) => p.isActive !== false);
+      $('acct-table').innerHTML = '<tr><th>名称</th><th>类型</th><th>应收(元)</th><th>应付(元)</th><th>净额(元)</th></tr>' +
+        (list.length ? list.map((p) => {
+          const a = (d.accounts || {})[p.id] || { receivableCents: 0, payableCents: 0 };
+          const net = a.receivableCents - a.payableCents;
+          return `<tr><td>${esc(p.name)}</td><td>${p.kind === 'supplier' ? '供应商' : '客户'}</td><td class="right">${yuan(a.receivableCents)}</td><td class="right">${yuan(a.payableCents)}</td><td class="right" style="color:${net < 0 ? '#f09595' : '#4ade80'}">${yuan(net)}</td></tr>`;
+        }).join('') : '<tr><td colspan="5" class="empty">暂无往来单位</td></tr>');
+    }).catch((e) => setStatus(e.message));
+  }
+  function recompute() { api('/recompute', { method: 'POST' }).then(() => { setStatus('往来已重算'); renderAccounts(); }).catch((e) => alert(e.message)); }
+
+  // ══════════════════ Reports ══════════════════
+  function renderReports() {
+    const from = $('rp-from').value, to = $('rp-to').value;
+    api('/reports/summary' + (from ? '?from=' + from : '') + (to ? '&to=' + to : '')).then((d) => {
+      const rows = d.rows || [];
+      $('rp-summary').innerHTML = '<tr><th>商品</th><th>期初</th><th>入库</th><th>出库</th><th>期末</th><th>入库额(元)</th><th>出库额(元)</th></tr>' +
+        (rows.length ? rows.map((r) => `<tr><td>${esc(r.name)}（${esc(r.code)}）</td><td>${fmtQty(r.beginQty)}</td><td>${fmtQty(r.inQty)}</td><td>${fmtQty(r.outQty)}</td><td>${fmtQty(r.endQty)}</td><td class="right">${yuan(r.inAmountCents)}</td><td class="right">${yuan(r.outAmountCents)}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">暂无数据</td></tr>');
+    }).catch(() => {});
+    api('/reports/sales' + (from ? '?from=' + from : '') + (to ? '&to=' + to : '')).then((d) => {
+      const rows = (d.rows || []).slice(0, 30);
+      $('rp-sales').innerHTML = '<tr><th>商品</th><th>销量</th><th>收入(元)</th><th>成本(元)</th><th>毛利(元)</th></tr>' +
+        (rows.length ? rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${fmtQty(r.qty)}</td><td class="right">${yuan(r.revenueCents)}</td><td class="right">${yuan(r.costCents)}</td><td class="right">${yuan(r.profitCents)}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">暂无数据</td></tr>') +
+        `<tr><td colspan="2">合计</td><td class="right">${yuan(d.totalRevenueCents)}</td><td class="right">${yuan(d.totalCostCents)}</td><td class="right">${yuan(d.totalProfitCents)}</td></tr>`;
+    }).catch(() => {});
+  }
+
+  // ══════════════════ Settings ══════════════════
+  function renderSettings() {
+    $('set-wh').innerHTML = Object.values(S.warehouses).map((w) => `<option value="${w.id}" ${S.settings.defaultWarehouseId === w.id ? 'selected' : ''}>${esc(w.name)}</option>`).join('');
+    $('set-neg').value = String(S.settings.allowNegativeStock);
+    $('set-approval').value = (S.settings.approvalThresholdCents || 0) / 100;
+  }
+  function saveSettings() {
+    api('/settings', { method: 'PUT', body: JSON.stringify({ defaultWarehouseId: $('set-wh').value, allowNegativeStock: $('set-neg').value === 'true', approvalThresholdCents: Math.round((Number($('set-approval').value) || 0) * 100) }) })
+      .then(() => { setStatus('设置已保存'); }).catch((e) => alert(e.message));
+  }
+
+  // ══════════════════ Init ══════════════════
+  loadAll();
+  var parentTheme = localStorage.getItem('qcli-theme') || 'xuan';
+  document.documentElement.setAttribute('data-theme', parentTheme);
+  </script>
+  <script src="inventory-vision.js" defer></script>
+</body>
+</html>

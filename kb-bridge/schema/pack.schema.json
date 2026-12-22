@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "KB-Bridge Knowledge Pack (pack.json)",
+  "type": "object",
+  "required": ["id", "name", "version", "scale", "locale", "description"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,48}$",
+      "description": "包唯一标识（kebab-case），用作检索归属键"
+    },
+    "name": { "type": "string", "minLength": 1, "description": "包展示名" },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "语义化版本号"
+    },
+    "scale": {
+      "type": "string",
+      "enum": ["micro", "small", "medium", "large", "all"],
+      "description": "目标企业规模：micro 微型 / small 小型 / medium 中型 / large 大型；行业包用 all（检索按规模过滤时不误伤）"
+    },
+    "industry": { "type": "string", "description": "行业标签（可选）" },
+    "locale": { "type": "string", "default": "zh-CN" },
+    "description": { "type": "string", "minLength": 1 },
+    "license": {
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["open", "trial", "commercial"] },
+        "maxDocs": { "type": "integer", "minimum": 0 },
+        "expiresAt": { "type": "string", "format": "date" }
+      }
+    },
+    "contentStats": {
+      "type": "object",
+      "properties": {
+        "docs": { "type": "integer" },
+        "faqs": { "type": "integer" }
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,166 @@
+/* Mesh 去中心化通讯 P1 样式 */
+.mesh-layout {
+  display: flex;
+  height: calc(100vh - 56px);
+}
+.mesh-peers {
+  width: 240px;
+  border-right: 1px solid var(--border-default, #e2e2e8);
+  background: var(--bg-surface, #fff);
+  padding: 12px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+.sidebar-title {
+  font-size: 12px;
+  color: var(--text-tertiary, #888);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.peer-count {
+  background: var(--info-bg, #e8f0ff);
+  color: var(--info, #2563eb);
+  border-radius: 999px;
+  padding: 0 8px;
+  margin-left: 6px;
+  font-size: 11px;
+}
+.peer-list { display: flex; flex-direction: column; gap: 4px; }
+.peer-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  color: var(--text-primary, #1a1a1f);
+}
+.peer-item:hover { background: var(--bg-ground, #f4f4f7); }
+.peer-item.active { background: var(--info-bg, #e8f0ff); }
+.peer-name { font-weight: 500; }
+.peer-key { font-size: 10px; color: var(--text-tertiary, #aaa); }
+.mesh-hint { margin-top: 16px; font-size: 12px; color: var(--text-tertiary, #888); line-height: 1.5; }
+
+.mesh-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-width: 0;
+}
+.dm-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-default, #e2e2e8);
+  font-weight: 600;
+  color: var(--text-primary, #1a1a1f);
+  background: var(--bg-ground, #f7f7fa);
+}
+.dm-header .dm-close { float: right; cursor: pointer; color: var(--text-tertiary, #888); font-weight: 400; }
+
+.msg-stream {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.msg {
+  max-width: 72%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg-ground, #f0f0f4);
+  color: var(--text-primary, #1a1a1f);
+  align-self: flex-start;
+}
+.msg.mine { align-self: flex-end; background: var(--info-bg, #e8f0ff); }
+.msg .msg-meta { font-size: 11px; color: var(--text-tertiary, #888); margin-bottom: 2px; display: flex; gap: 8px; }
+.msg .enc { font-size: 10px; }
+.msg .enc.e2e { color: #2a9d4a; }
+.msg .enc.chan { color: #c98a00; }
+.msg .hop { color: var(--text-tertiary, #aaa); }
+
+.mesh-composer {
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-default, #e2e2e8);
+}
+.mesh-composer-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.img-pending {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 0 2px 8px;
+}
+.img-pending-item { position: relative; }
+.img-pending-item img {
+  width: 64px; height: 64px; object-fit: cover;
+  border-radius: 8px; border: 1px solid var(--border-default, #d8d8e0);
+}
+.img-pending-del {
+  position: absolute; top: -7px; right: -7px;
+  width: 18px; height: 18px; line-height: 16px;
+  border-radius: 50%; border: none;
+  background: #c0392b; color: #fff; font-size: 11px;
+  cursor: pointer; padding: 0;
+}
+.img-btn {
+  border: 1px solid var(--border-default, #d8d8e0);
+  background: var(--bg-surface, #fff);
+  color: var(--text-primary, #1a1a1f);
+  border-radius: 10px; padding: 8px 10px; cursor: pointer; font-size: 14px;
+}
+.img-btn:hover { background: var(--bg-ground, #f4f4f7); }
+.msg-input {
+  flex: 1; padding: 10px 12px; border: 1px solid var(--border-default, #d8d8e0);
+  border-radius: 10px; background: var(--bg-surface, #fff); color: var(--text-primary, #1a1a1f);
+}
+.btn {
+  border: 1px solid var(--border-default, #d8d8e0);
+  background: var(--bg-surface, #fff);
+  color: var(--text-primary, #1a1a1f);
+  border-radius: 8px; padding: 6px 14px; cursor: pointer;
+}
+.btn:hover { background: var(--bg-ground, #f4f4f7); }
+.msg-time { color: var(--text-tertiary, #aaa); font-size: 10px; margin-left: auto; }
+.msg-images { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.msg-images img {
+  max-width: 240px; max-height: 180px;
+  border-radius: 8px; cursor: zoom-in;
+  border: 1px solid var(--border-default, #d8d8e0);
+}
+.msg-images img.zoom { max-width: min(90vw, 1000px); max-height: none; cursor: zoom-out; }
+
+.mesh-status { font-size: 12px; padding: 2px 8px; border-radius: 999px; }
+.mesh-status.off { background: #ffe9e9; color: #c0392b; }
+.mesh-status.on { background: #e6f7ec; color: #2a9d4a; }
+
+/* 空状态欢迎卡（首次进入 / 没有消息时显示，收到首条消息后自动移除） */
+.mesh-welcome {
+  max-width: 720px;
+  margin: 20px auto;
+  background: var(--bg-elevated, #fff);
+  border: 1px solid var(--border-default, #e2e2e8);
+  border-radius: 12px;
+  padding: 20px 24px;
+  font-size: 13px;
+  color: var(--text-secondary, #52525b);
+  line-height: 1.55;
+}
+.mesh-welcome h3 { font-size: 15px; margin: 0 0 10px; color: var(--text-primary, #1a1a1f); }
+.mesh-welcome .sub { color: var(--text-tertiary, #888); font-size: 13px; margin-bottom: 14px; }
+.mesh-welcome h4 { font-size: 13px; margin: 14px 0 6px; color: var(--info, #4f7cff); font-weight: 600; }
+.mesh-welcome ul { list-style: none; padding: 0; margin: 0; }
+.mesh-welcome li { padding: 3px 0; }
+.mesh-welcome li b { color: var(--text-primary, #1a1a1f); font-weight: 600; }
+.mesh-welcome code {
+  background: var(--bg-ground, #f4f4f7);
+  padding: 1px 6px; border-radius: 4px;
+  font-size: 12px; color: var(--text-primary, #1a1a1f);
+}
+.mesh-welcome .enc-e2e { color: #2a9d4a; font-weight: 600; }
+.mesh-welcome .enc-chan { color: #c98a00; font-weight: 600; }
+.mesh-welcome .status-note { margin-top: 12px; font-style: italic; }
+
+.nick-label { font-size: 12px; color: var(--text-tertiary, #888); display: flex; align-items: center; gap: 6px; }
+.nick-input { width: 100px; padding: 4px 8px; border: 1px solid var(--border-default, #d8d8e0); border-radius: 6px; background: var(--bg-surface, #fff); color: var(--text-primary, #1a1a1f); }

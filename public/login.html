@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hesi（合思）· 登录</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: radial-gradient(1200px 600px at 70% -10%, rgba(35,52,82,.96) 0%, rgba(21,24,33,.94) 55%, rgba(15,18,28,.92) 100%);
+    background-color: rgba(9,11,18,.95);
+    color: #e8e8ec; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px;
+  }
+  .card {
+    width: 380px; max-width: 92vw; background: rgba(24,27,35,.92);
+    border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 26px 24px 22px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.55); backdrop-filter: blur(8px);
+  }
+  .brand { font-size: 13px; color: #9aa3b2; letter-spacing: .5px; margin-bottom: 6px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .sub { margin: 0 0 16px; font-size: 13px; color: #aab2c0; line-height: 1.5; }
+  .note {
+    background: rgba(217,55,44,.14); border: 1px solid rgba(217,55,44,.5); color: #ffd9d4;
+    font-size: 12.5px; padding: 9px 11px; border-radius: 9px; margin-bottom: 14px; line-height: 1.5;
+  }
+  label { display: block; font-size: 12px; color: #aab; margin: 12px 0 5px; }
+  input {
+    width: 100%; padding: 10px 11px; border-radius: 9px; font-size: 14px;
+    border: 1px solid rgba(255,255,255,.18); background: #101218; color: #eee;
+  }
+  input:focus { outline: none; border-color: #3b82f6; }
+  .err { color: #ff7a7a; font-size: 12.5px; min-height: 16px; margin-top: 10px; }
+  button[type=submit] {
+    width: 100%; margin-top: 16px; padding: 11px; border: 0; border-radius: 10px;
+    background: #3b82f6; color: #fff; font-size: 15px; cursor: pointer;
+  }
+  button[type=submit]:hover { background: #2f6fd6; }
+  .onboarding { margin-top: 18px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px; }
+  .ob-title { font-size: 13px; color: #cdd4e0; margin-bottom: 8px; }
+  .ob-item {
+    font-size: 13px; color: #aab2c0; line-height: 1.6; background: rgba(255,255,255,.04);
+    border-left: 3px solid #3b82f6; padding: 8px 11px; border-radius: 6px;
+    transition: opacity .4s ease; animation: fade .5s ease;
+  }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  #auth-status {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin: 0 0 14px; padding: 8px 12px; border-radius: 20px;
+    font-size: 13px; background: rgba(20,22,28,.85); color: #e8e8ec;
+    border: 1px solid rgba(255,255,255,.12); box-shadow: 0 4px 18px rgba(0,0,0,.35);
+  }
+  #auth-status .sb-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  #auth-status .sb-dot.on { background: #3ec46d; }
+  #auth-status .sb-dot.off { background: #e0a440; }
+  #auth-status button {
+    margin-left: 4px; border: 0; background: rgba(255,255,255,.12); color: inherit;
+    font: inherit; padding: 3px 10px; border-radius: 12px; cursor: pointer;
+  }
+  #auth-status button:hover { background: rgba(255,255,255,.22); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">🐝 Hesi（合思）· 本地智能工作台</div>
+    <h1 id="title">登录</h1>
+    <p id="sub" class="sub"></p>
+    <div id="auth-status" hidden></div>
+    <div id="exposure-note" class="note" hidden>⚠️ 此服务可从局域网访问，请登录后再使用。</div>
+    <form id="form" autocomplete="on">
+      <label id="lbl-user">用户名</label>
+      <input id="user" type="text" autocomplete="username" placeholder="用户名" />
+      <label id="lbl-pass">密码</label>
+      <input id="pass" type="password" autocomplete="current-password" placeholder="密码" />
+      <label id="lbl-confirm" hidden>确认密码</label>
+      <input id="confirm" type="password" autocomplete="new-password" hidden placeholder="再次输入密码" />
+      <label id="lbl-setup-token" hidden>设置令牌</label>
+      <input id="setup-token" type="text" autocomplete="off" hidden placeholder="服务端 data/setup-token.txt 里的令牌" />
+      <div class="note" id="setup-token-note" hidden>
+        首次创建管理员需要一次性令牌，防止他人抢先注册。<br />
+        令牌有三处可取：① 服务端文件 <code>data/setup-token.txt</code>（最可靠）；
+        ② 服务端控制台「首次设置令牌：」那一行；
+        ③ 直接在<b>服务端本机</b>浏览器打开本页，会自动填好。
+      </div>
+      <div class="err" id="err"></div>
+      <button type="submit" id="submit">登录</button>
+    </form>
+    <div class="onboarding">
+      <div class="ob-title">👋 新手引导（自动轮播）</div>
+      <div id="ob-list"></div>
+    </div>
+  </main>
+  <script src="/js/login.js"></script>
+</body>
+</html>

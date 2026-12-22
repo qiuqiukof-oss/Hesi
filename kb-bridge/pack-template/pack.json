@@ -1,0 +1,11 @@
+{
+  "id": "pack-template",
+  "name": "知识包模板",
+  "version": "0.1.0",
+  "scale": "small",
+  "industry": "通用",
+  "locale": "zh-CN",
+  "description": "KB-Bridge 知识包脚手架。复制本目录、改 pack.json 的 id/name/scale，再往 docs/ 放 Markdown、往 faq.json 放问答即可。",
+  "license": { "mode": "open" },
+  "contentStats": { "docs": 1, "faqs": 0 }
+}

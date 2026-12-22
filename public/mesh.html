@@ -1,0 +1,78 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE details.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.mesh.title">Mesh 通讯 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <link rel="stylesheet" href="/css/mesh.css" />
+</head>
+<body class="sa-page">
+  <nav class="sa-nav">
+    <span class="sa-nav-title" data-i18n="nav.mesh">🛰️ Mesh 通讯</span>
+    <span class="sa-nav-spacer"></span>
+    <span id="mesh-status" class="mesh-status off">未连接</span>
+    <span class="sa-nav-spacer"></span>
+    <label class="nick-label"><span data-i18n="pg.mesh.lbl.nick">昵称</span>
+      <input id="nick-input" class="nick-input" maxlength="32" />
+    </label>
+    <a class="sa-nav-link" href="/workspace.html" data-i18n="nav.collabSpace">🤝 协作空间</a>
+    <a class="sa-nav-back" href="/" onclick="event.preventDefault(); location.href='/';" data-i18n="nav.backToPanel">← 返回主面板</a>
+  </nav>
+  <div class="mesh-layout">
+    <aside class="mesh-peers">
+      <div class="sidebar-title">在线节点 <span id="peer-count" class="peer-count">0</span></div>
+      <div id="peer-list" class="peer-list"></div>
+      <div class="mesh-hint">提示：点击节点发起端到端私聊（🔒）。公共频道 #mesh 为中继加密（🔑）。</div>
+    </aside>
+    <main class="mesh-main">
+      <div id="dm-header" class="dm-header" style="display:none"></div>
+      <div id="msg-stream" class="msg-stream">
+        <div class="mesh-welcome">
+          <h3 data-i18n="pg.mesh.sec.welcome">🛰️ 欢迎使用 Mesh 通讯</h3>
+          <p class="sub" data-i18n-html="pg.mesh.p.identity">本机首次访问会自动生成身份（<b>ECDH P-256</b> + <b>Ed25519</b> 密钥对），私钥仅存于本机浏览器 <code>localStorage</code>，不上送服务器。</p>
+          <h4 data-i18n="pg.mesh.h.channel">频道模型</h4>
+          <ul>
+            <li data-i18n-html="pg.mesh.li.public"><b>#mesh</b>：默认公共频道，<span class="enc-chan">🔑 中继加密</span>（服务端分发对称密钥，hub 仅中继密文不解密）</li>
+            <li data-i18n-html="pg.mesh.li.dm"><b>私聊</b>：点击左侧在线节点发起，<span class="enc-e2e">🔒 端到端</span>（ECDH P-256 + AES-GCM，中继者也无法读取）</li>
+            <li data-i18n-html="pg.mesh.li.img"><b>图文发送</b>：🖼️ 按钮选图，或直接 <b>Ctrl+V 粘贴</b>截图 / <b>拖拽</b>图片进页面（PNG/JPG/GIF/WebP，单张 ≤2MB，自动压缩到 1024px）；图片随消息一起加密传输，点击缩略图可放大</li>
+          </ul>
+          <h4 data-i18n="pg.mesh.h.security">安全</h4>
+          <ul>
+            <li data-i18n-html="pg.mesh.li.sig">每条消息用 <b>Ed25519</b> 签名（含 <code>from / fromX / to</code>）—— 中继者无法改投 / 冒名</li>
+            <li data-i18n="pg.mesh.li.ttl">DM 默认 7 跳 TTL，超限丢弃防环；重复 envelope 去重</li>
+          </ul>
+          <h4 data-i18n="pg.mesh.h.offline">离线存储转发</h4>
+          <ul>
+            <li data-i18n="pg.mesh.li.offline">DM 接收方离线时暂存于服务端（每接收方最多 500 条，丢最旧保最新）</li>
+            <li data-i18n="pg.mesh.li.reconnect">重连后自动补投</li>
+          </ul>
+          <p class="sub status-note" data-i18n-html="pg.mesh.p.connecting">正在连接服务器…（页面加载后通常 <b>~100ms</b> 内完成）</p>
+        </div>
+      </div>
+      <div class="mesh-composer">
+        <div id="img-pending" class="img-pending" style="display:none"></div>
+        <div class="mesh-composer-row">
+          <button id="img-btn" class="img-btn" title="发送图片（PNG/JPG/GIF/WebP，单张 ≤2MB，自动压缩到 1024px 内）">🖼️</button>
+          <input id="img-file" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple style="display:none" />
+          <input id="msg-input" class="msg-input" placeholder="发到 #mesh，或选择节点后私聊…（Enter 发送，可粘贴/拖拽图片）" />
+          <button id="msg-send" class="btn" data-i18n="pg.mesh.btn.send">发送</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/bundle.js"></script>
+  <script type="module" src="/lazy-chunks/lazy-bundle.js"></script>
+  <script src="/mesh-lib/crypto.js"></script>
+  <script src="/js/mesh.js"></script>
+  <script src="/components/auth-gate.js"></script>
+</body>
+</html>

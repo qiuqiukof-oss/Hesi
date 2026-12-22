@@ -1,0 +1,11 @@
+{
+  "id": "sme-medium",
+  "name": "中型企业通用知识库（模拟）",
+  "version": "1.0.0",
+  "scale": "medium",
+  "industry": "通用/跨行业",
+  "locale": "zh-CN",
+  "description": "约 100-300 人规模中型企业的模拟知识库，覆盖人事、IT、财务、采购、客服、产品等通用制度。全部为模拟内容，不含任何真实企业数据。",
+  "license": { "mode": "open", "maxDocs": 9999 },
+  "contentStats": { "docs": 7, "faqs": 12 }
+}

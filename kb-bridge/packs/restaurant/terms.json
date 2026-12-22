@@ -1,0 +1,17 @@
+[
+  { "term": "翻台率", "alias": ["翻台"], "category": "运营", "definition": "单位时间餐桌重复使用次数，衡量门店效率。" },
+  { "term": "SOP", "alias": ["标准作业程序"], "category": "运营", "definition": "标准操作流程，保证各门店一致体验。" },
+  { "term": "出餐时间", "alias": ["出餐"], "category": "运营", "definition": "下单到出品的时长标准。" },
+  { "term": "食安", "alias": ["食品安全"], "category": "食安", "definition": "食品在生产加工中的安全控制。" },
+  { "term": "健康证", "alias": [], "category": "食安", "definition": "接触直接入口食品员工须持有的体检证明。" },
+  { "term": "留样", "alias": [], "category": "食安", "definition": "每餐次成品留样用于溯源。" },
+  { "term": "生熟分开", "alias": ["生熟分离"], "category": "食安", "definition": "生食与熟食在工具、容器上严格区分。" },
+  { "term": "加盟", "alias": ["特许经营"], "category": "加盟", "definition": "品牌授权他人使用商标与模式经营。" },
+  { "term": "加盟费", "alias": ["授权费"], "category": "加盟", "definition": "加盟商向总部支付的一次性授权费用。" },
+  { "term": "保证金", "alias": ["履约保证金"], "category": "加盟", "definition": "保障履约缴纳的款项，解约可退。" },
+  { "term": "区域保护", "alias": ["商圈保护"], "category": "加盟", "definition": "约定半径内不开第二家同品牌店。" },
+  { "term": "会员", "alias": ["熟客"], "category": "营销", "definition": "注册并可累积权益的顾客。" },
+  { "term": "积分", "alias": ["会员分"], "category": "营销", "definition": "消费累积可抵现的虚拟权益。" },
+  { "term": "储值", "alias": ["充值"], "category": "营销", "definition": "预存金额获赠礼的锁客玩法。" },
+  { "term": "私域", "alias": ["社群"], "category": "营销", "definition": "企微社群等品牌自有可运营流量。" }
+]

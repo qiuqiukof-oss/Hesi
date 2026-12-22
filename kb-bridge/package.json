@@ -1,0 +1,28 @@
+{
+  "name": "kb-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KB-Bridge：行业无关的企业知识库桥接引擎 + 定制化知识包（pack）模板。零依赖、可离线、白标私有化。",
+  "type": "commonjs",
+  "bin": {
+    "kb-pack": "./bin/kbpack.js",
+    "kb-server": "./bin/kb-server.js"
+  },
+  "scripts": {
+    "test": "node test/simulate.js",
+    "eval": "node test/eval/recall.js",
+    "ci": "node scripts/check-packs.js && node test/eval/recall.js",
+    "start": "node bin/kb-server.js",
+    "serve": "node bin/kb-server.js",
+    "pack": "node bin/kbpack.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "pdf-parse": "^1.1.1",
+    "mammoth": "^1.6.0",
+    "xlsx": "^0.18.5"
+  },
+  "license": "MIT"
+}

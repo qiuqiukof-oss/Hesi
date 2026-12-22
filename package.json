@@ -1,0 +1,192 @@
+{
+  "name": "@qiuqiukof/hesi",
+  "version": "0.10.1",
+  "description": "Hesi（合思）— Run any CLI in your browser",
+  "main": "server.js",
+  "bin": {
+    "hesi": "bin/hesi.js"
+  },
+  "license": "MIT",
+  "author": "Hesi Contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qiuqiukof-oss/Hesi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qiuqiukof-oss/Hesi/issues"
+  },
+  "homepage": "https://github.com/qiuqiukof-oss/Hesi#readme",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "*.js",
+    "bin/",
+    "lib/",
+    "mcp/",
+    "routes/",
+    "ws/",
+    "public/",
+    "cli-presets/",
+    "workflows/",
+    "plugins/",
+    "agents-src/",
+    "packaging/",
+    "scripts/",
+    ".env.example",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "package.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "cli",
+    "terminal",
+    "browser-terminal",
+    "web-terminal",
+    "xterm",
+    "pty",
+    "node-pty",
+    "xterm.js",
+    "devtools",
+    "ai-agent",
+    "opencode",
+    "mcp",
+    "model-context-protocol",
+    "devops"
+  ],
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.1.0-rc.6",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/addon-search": "^0.16.0",
+    "@xterm/addon-web-links": "^0.12.0",
+    "@xterm/addon-webgl": "^0.19.0",
+    "@xterm/xterm": "^6.0.0",
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.2",
+    "helmet": "^8.3.0",
+    "multer": "^2.2.0",
+    "pdf-parse": "^1.1.1",
+    "strip-ansi": "^6.0.1",
+    "uuid": "^14.0.1",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "edge-tts-universal": "^1.4.0",
+    "node-pty": "npm:@lydell/node-pty@^1.2.0-beta.15",
+    "playwright": "^1.52.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "doctor": "node bin/hesi.js doctor",
+    "doctor:fix": "node bin/hesi.js doctor --fix",
+    "up": "node bin/hesi.js up",
+    "dev": "node --watch server.js",
+    "build": "npm run check:server && npm run build:main && npm run build:lazy",
+    "build:main": "node scripts/build-bundle.mjs",
+    "build:lazy": "node scripts/build-lazy.mjs",
+    "build:dev": "npm run check:server && npm run build:dev:main && npm run build:dev:lazy",
+    "build:dev:main": "node scripts/build-bundle.mjs --dev",
+    "build:dev:lazy": "node scripts/build-lazy.mjs --dev",
+    "watch": "npx esbuild public/main.js --bundle --outfile=public/bundle.js --format=iife --sourcemap --watch &",
+    "watch:lazy": "npx esbuild public/lazy.js --bundle --outdir=public/lazy-chunks --format=esm --sourcemap --splitting --entry-names=lazy-bundle --chunk-names=chunk-[hash] --watch",
+    "check:server": "node scripts/check-server.mjs",
+    "check:theme": "node scripts/check-theme-tokens.mjs",
+    "check:version": "node scripts/check-version.mjs",
+    "cleanup": "node scripts/cleanup.mjs",
+    "cleanup:dry": "node scripts/cleanup.mjs --dry-run",
+    "pretest": "node scripts/cleanup.mjs",
+    "mcp": "node mcp-server.js",
+    "mcp:dev": "node --watch mcp-server.js",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "postinstall": "node -e \"if(process.env.NODE_ENV!=='production')require('child_process').execSync('husky',{stdio:'inherit'})\"",
+    "lint-staged": "lint-staged",
+    "test": "node scripts/test.mjs",
+    "test:coverage": "node scripts/test.mjs --experimental-test-coverage",
+    "prepublishOnly": "npm run build && npm test",
+    "plans": "node plans/run-all.js",
+    "plans:audit": "node plans/audit-acceptance.js",
+    "kb:test": "node kb-bridge/test/simulate.js",
+    "kb:validate": "node kb-bridge/bin/kbpack.js validate kb-bridge/packs/sme-medium && node kb-bridge/bin/kbpack.js validate kb-bridge/packs/sme-small && node kb-bridge/bin/kbpack.js validate kb-bridge/packs/sme-micro",
+    "kb:lint": "node kb-bridge/bin/kbpack.js lint kb-bridge/packs/sme-medium && node kb-bridge/bin/kbpack.js lint kb-bridge/packs/sme-small && node kb-bridge/bin/kbpack.js lint kb-bridge/packs/sme-micro",
+    "kb:eval": "node kb-bridge/test/eval/recall.js",
+    "kb:ci": "node kb-bridge/scripts/check-packs.js && node kb-bridge/test/eval/recall.js",
+    "kb:serve": "node kb-bridge/bin/kb-server.js",
+    "format": "prettier --write \"**/*.js\" \"**/*.css\" \"**/*.json\" \"**/*.html\"",
+    "format:check": "prettier --check \"**/*.js\" \"**/*.css\" \"**/*.json\" \"**/*.html\""
+  },
+  "lint-staged": {
+    "server.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "routes/**/*.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "ws/**/*.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "mcp/**/*.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "mcp-server.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "cli-discovery.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "preset-loader.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "rate-limiter.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "ring-buffer.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "ws-handler.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "lib/**/*.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "test/**/*.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "plans/**/*.js": [
+      "eslint --fix",
+      "node --check"
+    ],
+    "public/**/*.js": [
+      "eslint --fix"
+    ]
+  },
+  "devDependencies": {
+    "@open-wc/testing": "^5.0.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^10.7.0",
+    "globals": "^17.7.0",
+    "husky": "^9.1.0",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.9.5"
+  }
+}

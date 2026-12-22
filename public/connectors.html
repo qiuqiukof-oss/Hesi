@@ -1,0 +1,43 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE details.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.connectors.title">连接器 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <link rel="stylesheet" href="/css/users.css" />
+  <link rel="stylesheet" href="/css/standalone-page.css" />
+<style id="page-scroll-guard">html, body { overflow-y: auto; }</style>
+</head>
+<body class="sa-page">
+  <nav class="sa-nav">
+    <span class="sa-nav-title" data-i18n="nav.connectors">🔌 连接器</span>
+    <span class="sa-nav-spacer"></span>
+    <a class="sa-nav-link" href="/users.html" data-i18n="nav.members">👥 成员与权限</a>
+    <a class="sa-nav-link" href="/profile.html" data-i18n="nav.profile">🎭 人设</a>
+    <a class="sa-nav-back" href="/" onclick="event.preventDefault(); location.href='/';" data-i18n="nav.backToPanel">← 返回主面板</a>
+  </nav>
+
+  <div class="adm-layout">
+    <section class="adm-card">
+      <h2 class="adm-h2" data-i18n="pg.connectors.sec.builtin">开箱即用连接器</h2>
+      <div class="adm-note">一键导入<b>无需密钥(env)</b>的连接器，使其立即可用（"60+ 开箱即用"）。需要 API Key 的连接器请到「设置 → 连接器」手动配置启用。</div>
+      <div class="adm-toolbar">
+        <button id="onboard-btn" class="btn" data-i18n="pg.connectors.btnEnableAll">⚡ 一键启用免授权连接器</button>
+        <span id="onboard-status" class="adm-status"></span>
+      </div>
+      <div id="conn-list" class="conn-list"></div>
+    </section>
+  </div>
+
+  <script src="/js/connectors.js"></script>
+  <script src="/components/auth-gate.js"></script>
+</body>
+</html>

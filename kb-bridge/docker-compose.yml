@@ -1,0 +1,29 @@
+# KB-Bridge 单容器部署（客户内网）。MSP 一条命令起服务，换品牌 5 分钟。
+services:
+  kb-bridge:
+    build: .
+    image: kb-bridge:1.0.0
+    container_name: kb-bridge
+    restart: unless-stopped
+    ports:
+      - "8900:8900"
+    environment:
+      # 生产务必设置 token；暴露到网络前先设
+      KB_BRIDGE_TOKEN: "${KB_BRIDGE_TOKEN:-}"
+      KB_BRIDGE_HOST: "0.0.0.0"
+      KB_BRIDGE_PORT: "8900"
+      KB_BRIDGE_SOURCES: "/kb/sources"
+      KB_BRIDGE_DATA: "/app/data"
+      # KB_BRIDGE_LICENSE_MAX: "5"   # 许可企业数上限（软闸）
+      # KB_BRIDGE_QNA: "1"           # 启用服务端生成（需自担 Key 风险）
+    volumes:
+      - kb-data:/app/data
+      - /srv/company-docs:/kb/sources:ro   # 客户文档目录（只读挂载）
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8900/api/status').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  kb-data:

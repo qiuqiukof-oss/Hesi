@@ -1,0 +1,1 @@
+var t={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};function o(e){return(e==null?"":String(e)).replace(/[&<>"']/g,n=>t[n])}typeof window<"u"&&!window.escapeHtml&&(window.escapeHtml=o);export{o as a};

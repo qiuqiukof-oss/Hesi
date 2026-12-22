@@ -1,0 +1,11 @@
+{
+  "id": "sme-small",
+  "name": "小型企业通用知识库（模拟）",
+  "version": "1.0.0",
+  "scale": "small",
+  "industry": "通用/跨行业",
+  "locale": "zh-CN",
+  "description": "约 20-100 人规模小型企业的模拟知识库，制度精简、强调直接可执行。全部为模拟内容，不含任何真实企业数据。",
+  "license": { "mode": "open", "maxDocs": 9999 },
+  "contentStats": { "docs": 4, "faqs": 8 }
+}

@@ -1,0 +1,55 @@
+# Hesi systemd 服务单元（Linux 内网部署 · 权限平衡方案 L0 层）
+# 用法：
+#   1. 安装到 /etc/systemd/system/hesi.service
+#   2. 创建低权账号：sudo useradd -r -s /usr/sbin/nologin hesi
+#   3. sudo chown -R hesi:hesi /opt/hesi && sudo chmod 750 /opt/hesi
+#   4. sudo systemctl daemon-reload && sudo systemctl enable --now hesi
+#   5. 验证：systemctl status hesi && journalctl -u hesi -f
+#
+# 安全要点（与 docs/权限平衡方案-Linux部署.md 的 L0 对应）：
+#   - ProtectSystem=strict + ReadOnlyPaths：系统层只读，"系统层不许修改"由 OS 强制
+#   - ProtectHome=true：员工即使拿到 shell 也看不到其它用户 home
+#   - NoNewPrivileges + 能力裁剪：进程被攻破也无法提权
+#   - 低权账号运行，绝不 root
+
+[Unit]
+Description=Hesi Terminal Hub
+After=network.target
+
+[Service]
+Type=simple
+User=hesi
+Group=hesi
+WorkingDirectory=/opt/hesi
+ExecStart=/usr/bin/node /opt/hesi/server.js --with-mcp
+Restart=on-failure
+RestartSec=3
+
+# ── 文件系统沙箱 ──
+ProtectSystem=strict
+ReadOnlyPaths=/etc /usr /opt /boot /srv
+# Hesi 运行时状态（数据/上传/证书）单独可写
+ReadWritePaths=/opt/hesi/data /opt/hesi/uploads /opt/hesi/hesi-certs
+ProtectHome=true
+
+# ── 进程/内核限制 ──
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+# ── 能力裁剪（如需 80/443 的 http→https 引导端口，保留 CAP_NET_BIND_SERVICE）──
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+# 不需要引导端口时可再收紧：
+# CapabilityBoundingSet=
+# AmbientCapabilities=
+
+# ── 资源上限 ──
+MemoryMax=2G
+TasksMax=256
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+Contact: https://github.com/qiuqiukof-oss/Hesi/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: zh, en
+Canonical: https://github.com/qiuqiukof-oss/Hesi/security.txt
+Policy: https://github.com/qiuqiukof-oss/Hesi/security/policy

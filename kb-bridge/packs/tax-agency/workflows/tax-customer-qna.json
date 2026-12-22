@@ -1,0 +1,30 @@
+{
+  "id": "tax-customer-qna",
+  "label": "财税客户问答（带出处）",
+  "description": "面向代账客户的财税问答：检索知识包 → 合成带出处的回答 → 提示免责。",
+  "version": "1.0.0",
+  "tasks": [
+    {
+      "task": "retrieve",
+      "label": "检索知识包",
+      "action": "kb_search",
+      "args": { "topK": 5 },
+      "verify": "返回至少 1 条命中"
+    },
+    {
+      "task": "compose",
+      "label": "合成回答",
+      "dependsOn": ["retrieve"],
+      "action": "kb_qna",
+      "args": { "withSources": true },
+      "verify": "回答含来源列表与免责声明"
+    },
+    {
+      "task": "human_review",
+      "label": "人工复核（敏感问题）",
+      "dependsOn": ["compose"],
+      "approval": true,
+      "note": "涉及具体税额计算、稽查应对时须顾问复核后再发出"
+    }
+  ]
+}

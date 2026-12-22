@@ -1,0 +1,108 @@
+/*
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE for details.
+*/
+
+/* ============================================================
+   Inventory Vision — 视觉档案/识别/盘点前端样式（v0.8.0 增量）
+   与 public/inventory.html 同全局作用域；视觉样式独立便于维护。
+   ============================================================ */
+
+/* ── 识别结果弹层 ── */
+.vis-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 200; }
+.vis-overlay.hidden { display: none; }
+.vis-dialog { background: var(--bg-overlay, #1c1c1e); border: 1px solid var(--border-default, #38383a); border-radius: 14px; width: min(860px, 94vw); max-height: 90vh; display: flex; flex-direction: column; }
+.vis-dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border-default, #26262a); }
+.vis-dialog-title { font-size: 15px; font-weight: 500; }
+.vis-dialog-x { background: none; border: none; color: var(--text-tertiary, #98989d); font-size: 16px; cursor: pointer; }
+.vis-dialog-body { padding: 16px 18px; overflow: auto; }
+.vis-dialog-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--border-default, #26262a); }
+
+.vis-query { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.vis-query img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--border-default, #38383a); background: var(--bg-ground, #0a0a0b); }
+.vis-query .vis-meta { font-size: 12px; color: var(--text-tertiary, #98989d); line-height: 1.7; }
+
+.vis-cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.vis-card { background: var(--bg-elevated, #26262a); border: 1px solid var(--border-default, #38383a); border-radius: 12px; padding: 12px; text-align: center; position: relative; }
+.vis-card:hover { border-color: var(--border-hover, #555); }
+.vis-card img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; background: var(--bg-ground, #0a0a0b); margin-bottom: 8px; }
+.vis-card .vis-name { font-size: 13px; font-weight: 500; }
+.vis-card .vis-code { font-size: 11px; color: var(--text-tertiary, #98989d); margin-top: 2px; }
+.vis-card .vis-conf { font-size: 12px; margin-top: 6px; font-weight: 500; }
+
+/* 置信度色标（高≥0.85 绿 / 中 0.6–0.85 黄 / 低<0.6 红） */
+.cf-high { color: #4ade80; }
+.cf-medium { color: #facc15; }
+.cf-low { color: #f87171; }
+.cf-badge { display: inline-block; font-size: 10px; padding: 1px 8px; border-radius: 10px; margin-left: 4px; }
+.cf-badge.cf-high { background: rgba(74,222,128,.15); color: #4ade80; }
+.cf-badge.cf-medium { background: rgba(250,204,21,.15); color: #facc15; }
+.cf-badge.cf-low { background: rgba(248,113,113,.15); color: #f87171; }
+
+/* 候选确认后的档案+库存展示区 */
+.vis-picked { margin-top: 14px; border: 1px solid var(--border-default, #38383a); border-radius: 12px; padding: 14px 16px; background: var(--bg-elevated, #26262a); }
+.vis-picked .vis-picked-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.vis-picked .vis-picked-head img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: var(--bg-ground, #0a0a0b); }
+.vis-features { font-size: 12px; color: var(--text-secondary, #c8c8cc); line-height: 1.7; }
+.vis-stock { font-size: 12px; color: var(--text-secondary, #c8c8cc); line-height: 1.7; }
+
+/* ── 识别/生成中提示 ── */
+.vis-busy { display: flex; align-items: center; gap: 8px; color: var(--text-tertiary, #98989d); font-size: 13px; padding: 10px 0; }
+.vis-spinner { width: 14px; height: 14px; border: 2px solid var(--border-default, #38383a); border-top-color: var(--accent, #6366f1); border-radius: 50%; animation: vis-spin .8s linear infinite; }
+@keyframes vis-spin { to { transform: rotate(360deg); } }
+
+/* ── 盘点核对 ── */
+.stk-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.stk-table-wrap { overflow: auto; max-height: 46vh; }
+.stk-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.stk-table th, .stk-table td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border-default, #26262a); white-space: nowrap; }
+.stk-table th { color: var(--text-tertiary, #98989d); font-weight: 500; font-size: 11.5px; position: sticky; top: 0; background: var(--bg-ground, #0a0a0b); }
+.stk-table img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; background: var(--bg-ground, #0a0a0b); }
+.stk-qty { width: 76px; background: var(--bg-elevated, #26262a); border: 1px solid var(--border-default, #38383a); color: var(--text-primary, #f5f5f7); padding: 4px 6px; border-radius: 6px; font-size: 12px; }
+.stk-status-ok { color: #4ade80; }
+.stk-status-pending { color: #facc15; }
+
+/* ── 识别来源标记 ── */
+.vis-ai-source { font-size: 11px; color: #818cf8; margin-top: 4px; }
+
+/* ── 上传图片建档向导（P0-1~P0-4） ── */
+.vis-steps { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 12px; color: var(--text-tertiary, #98989d); }
+.vis-step { padding: 3px 10px; border-radius: 12px; background: var(--bg-elevated, #26262a); border: 1px solid var(--border-default, #38383a); }
+.vis-step.active { color: #fff; background: var(--accent, #6366f1); border-color: var(--accent, #6366f1); }
+.vis-step.done { color: #4ade80; }
+.vis-step-sep { color: var(--text-tertiary, #98989d); }
+
+.vis-filing-pick { padding: 8px 2px; }
+.vis-filing-pick-title { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+.vis-filing-redline { margin-top: 14px; padding: 8px 12px; border: 1px dashed rgba(248,113,113,.5); border-radius: 8px; color: var(--text-tertiary, #98989d); font-size: 12px; line-height: 1.7; background: rgba(248,113,113,.06); }
+.vis-filing-error { margin-bottom: 10px; padding: 8px 12px; border: 1px solid rgba(226,75,74,.5); border-radius: 8px; color: #f09595; font-size: 12px; background: rgba(226,75,74,.08); }
+.vis-filing-count { font-size: 13px; font-weight: 500; margin-bottom: 10px; color: var(--text-secondary, #c8c8cc); }
+
+.vis-filing-confirm { display: flex; gap: 14px; align-items: flex-start; }
+.vis-filing-query { flex: 0 0 160px; }
+.vis-filing-query img { width: 160px; height: 160px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border-default, #38383a); background: var(--bg-ground, #0a0a0b); }
+.vis-filing-noimg { width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border-default, #38383a); border-radius: 12px; color: var(--text-tertiary, #98989d); font-size: 12px; background: var(--bg-elevated, #26262a); }
+.vis-filing-actions { flex: 1; min-width: 0; }
+.vis-filing-cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.vis-filing-actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.vis-filing-nomatch, .vis-filing-failed { margin-bottom: 8px; padding: 8px 12px; border-radius: 8px; font-size: 12.5px; }
+.vis-filing-nomatch { border: 1px solid rgba(250,204,21,.4); color: #facc15; background: rgba(250,204,21,.08); }
+.vis-filing-failed { border: 1px solid rgba(226,75,74,.5); color: #f09595; background: rgba(226,75,74,.08); }
+
+.vis-filing-form { border: 1px solid var(--border-default, #38383a); border-radius: 12px; padding: 12px 14px; background: var(--bg-elevated, #26262a); }
+.vis-filing-code-hint { font-size: 11px; min-height: 16px; margin: -4px 0 8px 82px; color: var(--text-tertiary, #98989d); }
+.vis-filing-code-hint.ok { color: #4ade80; }
+.vis-filing-code-hint.dup { color: #f09595; }
+
+.vis-filing-done { padding: 10px 2px; }
+.vis-filing-done-title { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+.vis-filing-done-summary { font-size: 13px; color: var(--text-secondary, #c8c8cc); }
+
+/* 商品页首次轻提示（P1-3） */
+.vis-tip { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 14px; border: 1px solid rgba(99,102,241,.4); border-radius: 10px; background: rgba(99,102,241,.08); color: var(--text-secondary, #c8c8cc); font-size: 12.5px; }
+.vis-tip.hidden { display: none; }
+
+/* 📸 视觉档案库（2026-08-14） */
+.vis-archives { display: flex; flex-direction: column; gap: 8px; }
+.vis-arch-card { transition: border-color .15s; }
+.vis-arch-card:hover { border-color: var(--accent, #6366f1) !important; }

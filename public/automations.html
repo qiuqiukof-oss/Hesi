@@ -1,0 +1,813 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE for details.
+-->
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.automations.title">自动化任务 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <link rel="stylesheet" href="/css/automations.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+<style id="page-scroll-guard">html, body { overflow-y: auto; }</style>
+</head>
+<body class="sa-page">
+  <!-- Top Nav -->
+  <nav class="sa-nav">
+    <a class="sa-nav-back" href="/" onclick="event.preventDefault(); location.href='/';" data-i18n="nav.backToApp">&larr; 返回主应用</a>
+    <span class="sa-nav-title" data-i18n="nav.automations">⏰ 自动化任务</span>
+    <span class="sa-nav-subtitle">定时任务 · 模板 · 执行历史</span>
+    <span class="sa-nav-spacer"></span>
+    <span class="sa-nav-status" id="auto-nav-status">加载中...</span>
+  </nav>
+
+  <!-- Header -->
+  <div class="auto-header">
+    <h1 data-i18n="nav.automations">⏰ 自动化任务</h1>
+    <p data-i18n="pg.automations.intro">定时执行你的提示词任务 · 支持每天/每周/每月/间隔 · 可绑定专家人设与连接器</p>
+    <div class="auto-stats">
+      <span class="auto-stat">📋 我的任务 <span class="auto-stat-value" id="auto-stat-mine">0</span></span>
+      <span class="auto-stat">▶️ 运行中 <span class="auto-stat-value" id="auto-stat-running">0</span></span>
+      <span class="auto-stat">✅ 成功 <span class="auto-stat-value" id="auto-stat-done">0</span></span>
+      <span class="auto-stat">❌ 失败 <span class="auto-stat-value" id="auto-stat-failed">0</span></span>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="auto-toolbar">
+    <div class="auto-search-wrap">
+      <span class="auto-search-icon">🔍</span>
+      <input type="text" class="auto-search-input" id="auto-search-input" placeholder="搜索任务名称、内容..." />
+    </div>
+    <select class="auto-select" id="auto-status-select">
+      <option value="" data-i18n="pg.automations.opt.allStatus">全部状态</option>
+      <option value="ACTIVE" data-i18n="pg.automations.opt.running">运行中</option>
+      <option value="PAUSED" data-i18n="pg.automations.opt.paused">已暂停</option>
+      <option value="DONE" data-i18n="pg.automations.opt.done">已完成</option>
+      <option value="FAILED" data-i18n="pg.automations.opt.failed">失败</option>
+    </select>
+    <button class="auto-btn" id="auto-refresh-btn"><span>🔄</span data-i18n="common.refresh">刷新</button>
+    <button class="auto-btn primary" id="auto-new-btn" data-i18n="pg.automations.btn.new">＋ 新建任务</button>
+  </div>
+
+  <div class="auto-scroll">
+    <div class="auto-content">
+      <div class="auto-table-wrap">
+        <div id="auto-loading" class="auto-loading"><div class="auto-loading-spinner"></div><div>加载任务...</div></div>
+        <div id="auto-table-container" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建/编辑 Dialog -->
+  <div class="auto-dialog-overlay hidden" id="auto-dialog-overlay">
+    <div class="auto-dialog">
+      <div class="auto-dialog-header">
+        <div class="auto-dialog-title" id="auto-dialog-title">新建任务</div>
+        <button class="auto-dialog-close" id="auto-dialog-close" title="关闭">✕</button>
+      </div>
+      <div class="auto-dialog-body">
+        <!-- 从模板创建选择器 -->
+        <div id="auto-template-section">
+          <div style="font-size:12px;color:var(--text-secondary,#a1a1a6);margin-bottom:8px;">🧩 从模板创建（点击卡片预填下方表单）</div>
+          <div class="tpl-tabs" id="tpl-tabs"></div>
+          <div class="tpl-grid" id="tpl-grid"></div>
+        </div>
+
+        <form class="auto-form" id="auto-form">
+          <div class="auto-form-field">
+            <label data-i18n="pg.automations.lbl.taskName">任务名称 *</label>
+            <input type="text" id="f-name" placeholder="例如：每日早报" maxlength="200" />
+          </div>
+          <div class="auto-form-field">
+            <label data-i18n="pg.automations.lbl.prompt">任务内容 prompt *</label>
+            <textarea id="f-prompt" placeholder="描述定时要执行的任务内容..."></textarea>
+            <div class="auto-form-hint">执行时该内容作为单步目标交给 AI 助手执行；若绑定专家，专家人设会前置注入。</div>
+          </div>
+          <div class="auto-form-row">
+            <div class="auto-form-field">
+              <label data-i18n="pg.automations.lbl.type">类型</label>
+              <select id="f-schedule-type">
+                <option value="recurring" data-i18n="pg.automations.opt.recurring">周期执行</option>
+                <option value="once" data-i18n="pg.automations.opt.once">单次执行</option>
+              </select>
+            </div>
+            <div class="auto-form-field" id="f-recurring-wrap">
+              <label data-i18n="pg.automations.lbl.freq">频率</label>
+              <select id="f-freq">
+                <option value="daily" data-i18n="pg.automations.opt.daily">每天</option>
+                <option value="weekly" data-i18n="pg.automations.opt.weekly">每周</option>
+                <option value="monthly" data-i18n="pg.automations.opt.monthly">每月</option>
+                <option value="hourly" data-i18n="pg.automations.opt.everyNHours">每 N 小时</option>
+                <option value="minutely" data-i18n="pg.automations.opt.everyNMin">每 N 分钟</option>
+                <option value="custom" data-i18n="pg.automations.opt.customRrule">自定义 rrule</option>
+              </select>
+            </div>
+            <div class="auto-form-field" id="f-weekday-wrap" style="display:none;">
+              <label data-i18n="pg.automations.lbl.weekday">星期</label>
+              <select id="f-weekday">
+                <option value="MO" data-i18n="pg.automations.opt.mon">周一</option>
+                <option value="TU" data-i18n="pg.automations.opt.tue">周二</option>
+                <option value="WE" data-i18n="pg.automations.opt.wed">周三</option>
+                <option value="TH" data-i18n="pg.automations.opt.thu">周四</option>
+                <option value="FR" data-i18n="pg.automations.opt.fri">周五</option>
+                <option value="SA" data-i18n="pg.automations.opt.sat">周六</option>
+                <option value="SU" data-i18n="pg.automations.opt.sun">周日</option>
+              </select>
+            </div>
+            <div class="auto-form-field" id="f-monthday-wrap" style="display:none;">
+              <label data-i18n="pg.automations.lbl.dom">每月几号</label>
+              <input type="number" id="f-monthday" min="1" max="31" value="1" />
+            </div>
+            <div class="auto-form-field" id="f-interval-wrap" style="display:none;">
+              <label data-i18n="pg.automations.lbl.intervalN">间隔 N</label>
+              <input type="number" id="f-interval" min="1" value="2" />
+            </div>
+          </div>
+          <div class="auto-form-row">
+            <div class="auto-form-field" id="f-time-wrap">
+              <label data-i18n="pg.automations.lbl.time">时间 HH:mm</label>
+              <input type="time" id="f-time" value="08:00" />
+            </div>
+            <div class="auto-form-field" id="f-once-wrap" style="display:none;">
+              <label data-i18n="pg.automations.lbl.onceAt">单次时间</label>
+              <input type="datetime-local" id="f-once-time" />
+            </div>
+            <div class="auto-form-field" id="f-rrule-adv-wrap" style="display:none;">
+              <label data-i18n="pg.automations.lbl.rrule">rrule（高级）</label>
+              <input type="text" id="f-rrule-adv" placeholder="FREQ=DAILY;BYHOUR=8;BYMINUTE=0" />
+            </div>
+            <div class="auto-form-field">
+              <label>状态</label>
+              <select id="f-status">
+                <option value="ACTIVE">运行中</option>
+                <option value="PAUSED">已暂停</option>
+              </select>
+            </div>
+          </div>
+          <div class="auto-form-row">
+            <div class="auto-form-field">
+              <label data-i18n="pg.automations.lbl.cwds">工作目录 cwds（可选，逗号分隔）</label>
+              <input type="text" id="f-cwds" placeholder="C:/Users/alice/projects/demo" />
+            </div>
+          </div>
+          <div class="auto-form-row">
+            <div class="auto-form-field">
+              <label data-i18n="pg.automations.lbl.expert">专家（可选）</label>
+              <select id="f-expert"><option value="" data-i18n="pg.automations.opt.anySpec">（不指定）</option></select>
+            </div>
+            <div class="auto-form-field">
+              <label data-i18n="pg.automations.lbl.connector">连接器（可选）</label>
+              <select id="f-connector"><option value="">（不指定）</option></select>
+            </div>
+          </div>
+          <div class="auto-form-row">
+            <div class="auto-form-field">
+              <label data-i18n="pg.automations.lbl.validFrom">有效起始（YYYY-MM-DD，可选）</label>
+              <input type="date" id="f-valid-from" />
+            </div>
+            <div class="auto-form-field">
+              <label data-i18n="pg.automations.lbl.validTo">有效截止（YYYY-MM-DD，可选）</label>
+              <input type="date" id="f-valid-until" />
+            </div>
+          </div>
+          <div class="auto-form-error" id="auto-form-error"></div>
+        </form>
+      </div>
+      <div class="auto-dialog-footer">
+        <button class="auto-btn ghost" id="f-save-template" title="把当前表单保存为自定义模板" data-i18n="pg.automations.btn.saveTpl">💾 保存为模板</button>
+        <span class="spacer"></span>
+        <button class="auto-btn" id="auto-dialog-cancel" data-i18n="common.cancel">取消</button>
+        <button class="auto-btn primary" id="auto-dialog-save" data-i18n="pg.automations.btn.save">保存任务</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史 Dialog -->
+  <div class="auto-dialog-overlay hidden" id="auto-history-overlay">
+    <div class="auto-dialog">
+      <div class="auto-dialog-header">
+        <div class="auto-dialog-title" id="auto-history-title">运行历史</div>
+        <button class="auto-dialog-close" id="auto-history-close">✕</button>
+      </div>
+      <div class="auto-dialog-body">
+        <div class="auto-history-list" id="auto-history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="auto-toast" id="auto-toast"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ══════════════════════════════════════════════
+    // State
+    // ══════════════════════════════════════════════
+    var state = {
+      me: null,
+      automations: [],
+      templates: [],
+      experts: [],
+      connectors: [],
+      editingId: null,       // null=新建；字符串=编辑
+      canWrite: false,       // 是否可增删改
+      canCreate: false,      // 是否可新建（user/admin/leader）
+      searchQuery: '',
+      statusFilter: '',
+      tplCategory: 'all',
+    };
+
+    // ══════════════════════════════════════════════
+    // DOM refs
+    // ══════════════════════════════════════════════
+    var $ = {};
+    function cacheDom() {
+      $.navStatus = document.getElementById('auto-nav-status');
+      $.searchInput = document.getElementById('auto-search-input');
+      $.statusSelect = document.getElementById('auto-status-select');
+      $.refreshBtn = document.getElementById('auto-refresh-btn');
+      $.newBtn = document.getElementById('auto-new-btn');
+      $.loading = document.getElementById('auto-loading');
+      $.tableContainer = document.getElementById('auto-table-container');
+      $.toast = document.getElementById('auto-toast');
+      $.dialogOverlay = document.getElementById('auto-dialog-overlay');
+      $.dialogTitle = document.getElementById('auto-dialog-title');
+      $.dialogClose = document.getElementById('auto-dialog-close');
+      $.dialogCancel = document.getElementById('auto-dialog-cancel');
+      $.dialogSave = document.getElementById('auto-dialog-save');
+      $.saveTemplate = document.getElementById('f-save-template');
+      $.form = document.getElementById('auto-form');
+      $.formError = document.getElementById('auto-form-error');
+      $.historyOverlay = document.getElementById('auto-history-overlay');
+      $.historyClose = document.getElementById('auto-history-close');
+      $.historyTitle = document.getElementById('auto-history-title');
+      $.historyList = document.getElementById('auto-history-list');
+      ['stat-mine', 'stat-running', 'stat-done', 'stat-failed'].forEach(function (id) {
+        $[id.replace('stat-', 'stat')] = document.getElementById('auto-' + id);
+      });
+      ['name', 'prompt', 'schedule-type', 'freq', 'weekday', 'monthday', 'interval', 'time', 'once-time', 'rrule-adv', 'status', 'cwds', 'expert', 'connector', 'valid-from', 'valid-until'].forEach(function (k) {
+        var ck = k.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
+        $['f' + k] = document.getElementById('f-' + k);
+        $['f' + ck] = $['f' + k];
+      });
+      ['recurring', 'weekday', 'monthday', 'interval', 'time', 'once', 'rrule-adv'].forEach(function (k) {
+        // 访问模式是 $.wrapXxx（wrap + 首字母大写 + 驼峰）：wrapRecurring / wrapOnce / wrapRruleAdv
+        var camel = k.charAt(0).toUpperCase() + k.slice(1).replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
+        $['wrap' + k] = document.getElementById('f-' + k + '-wrap');
+        $['wrap' + camel] = $['wrap' + k];
+      });
+    }
+
+    // ══════════════════════════════════════════════
+    // Utilities
+    // ══════════════════════════════════════════════
+    function esc(s) {
+      if (s == null) return '';
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showToast(msg, type) {
+      $.toast.textContent = msg;
+      $.toast.className = 'auto-toast ' + (type || 'info') + ' show';
+      clearTimeout($.toast._t);
+      $.toast._t = setTimeout(function () { $.toast.className = 'auto-toast'; }, 3200);
+    }
+    function fetchJSON(url, opts) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+      return fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal, credentials: 'same-origin' }))
+        .then(function (r) { clearTimeout(timer); return r; })
+        .catch(function (e) { clearTimeout(timer); throw e; });
+    }
+    function fmtTime(ms) {
+      if (!ms) return '—';
+      var d = new Date(ms);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    }
+
+    // ══════════════════════════════════════════════
+    // API
+    // ══════════════════════════════════════════════
+    function loadMe() {
+      return fetchJSON('/api/auth/me').then(function (r) { return r.json(); }).then(function (d) { return (d && d.user) || null; }).catch(function () { return null; });
+    }
+    function loadAutomations() {
+      return fetchJSON('/api/automations').then(function (r) { return r.json(); }).then(function (d) { return (d && Array.isArray(d.automations)) ? d.automations : []; }).catch(function () { return []; });
+    }
+    function loadTemplates() {
+      return fetchJSON('/api/automation-templates').then(function (r) { return r.json(); }).then(function (d) { return (d && Array.isArray(d.templates)) ? d.templates : []; }).catch(function () { return []; });
+    }
+    function loadExperts() {
+      return fetchJSON('/api/experts').then(function (r) { return r.json(); }).then(function (d) { return (d && Array.isArray(d.experts)) ? d.experts : []; }).catch(function () { return []; });
+    }
+    function loadConnectors() {
+      return fetchJSON('/api/mcp-connectors').then(function (r) { return r.json(); }).then(function (d) {
+        var arr = (d && Array.isArray(d.connectors)) ? d.connectors : ((d && Array.isArray(d.items)) ? d.items : []);
+        return arr;
+      }).catch(function () { return []; });
+    }
+
+    function api(path, method, body) {
+      return fetchJSON(path, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      }).then(function (r) { return r.json(); });
+    }
+
+    // ══════════════════════════════════════════════
+    // rrule builder
+    // ══════════════════════════════════════════════
+    function buildRrule() {
+      var type = $.fscheduleType.value;
+      if (type === 'once') return '';
+      var freq = $.ffreq.value;
+      if (freq === 'custom') return $.frruleAdv.value.trim();
+      var time = ($.ftime.value || '00:00').split(':');
+      var h = parseInt(time[0], 10); var m = parseInt(time[1], 10);
+      if (!Number.isFinite(h)) h = 0;
+      if (!Number.isFinite(m)) m = 0;
+      var base = 'FREQ=' + { daily: 'DAILY', weekly: 'WEEKLY', monthly: 'MONTHLY', hourly: 'HOURLY', minutely: 'MINUTELY' }[freq];
+      var parts = [base];
+      if (freq === 'weekly') parts.push('BYDAY=' + $.fweekday.value);
+      if (freq === 'monthly') parts.push('BYMONTHDAY=' + ($.fmonthday.value || 1));
+      if (freq === 'hourly') parts.push('INTERVAL=' + ($.finterval.value || 2));
+      if (freq === 'minutely') parts.push('INTERVAL=' + ($.finterval.value || 5));
+      if (freq !== 'minutely') { parts.push('BYHOUR=' + h); parts.push('BYMINUTE=' + m); }
+      parts.push('BYSECOND=0');
+      return parts.join(';');
+    }
+
+    function applyRruleToForm(rrule) {
+      if (!rrule) { $.ffreq.value = 'custom'; return; }
+      var parts = {};
+      rrule.split(';').forEach(function (p) {
+        var eq = p.indexOf('=');
+        if (eq === -1) return;
+        parts[p.slice(0, eq).toUpperCase()] = p.slice(eq + 1);
+      });
+      var freq = parts.FREQ || 'DAILY';
+      var freqMap = { DAILY: 'daily', WEEKLY: 'weekly', MONTHLY: 'monthly', HOURLY: 'hourly', MINUTELY: 'minutely' };
+      if (freqMap[freq]) $.ffreq.value = freqMap[freq]; else { $.ffreq.value = 'custom'; $.frruleAdv.value = rrule; return; }
+      if (parts.BYDAY) $.fweekday.value = parts.BYDAY.split(',')[0];
+      if (parts.BYMONTHDAY) $.fmonthday.value = parts.BYMONTHDAY.split(',')[0];
+      if (parts.INTERVAL) $.finterval.value = parts.INTERVAL;
+      var h = parts.BYHOUR ? parts.BYHOUR.split(',')[0] : '00';
+      var m = parts.BYMINUTE ? parts.BYMINUTE.split(',')[0] : '00';
+      $.ftime.value = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    }
+
+    // ══════════════════════════════════════════════
+    // Rendering
+    // ══════════════════════════════════════════════
+    function statusBadge(status) {
+      var cls = String(status || '').toLowerCase();
+      var label = { active: '运行中', paused: '已暂停', done: '已完成', failed: '失败', running: '执行中' }[cls] || status || '—';
+      return '<span class="auto-badge ' + (cls || 'paused') + '">' + esc(label) + '</span>';
+    }
+
+    function renderStats() {
+      var mine = state.automations.filter(function (a) { return state.canWrite || (a.owner && a.owner.id === (state.me && state.me.id)); });
+      var list = state.canWrite ? state.automations : mine;
+      $['statmine'].textContent = list.length;
+      $['statrunning'].textContent = list.filter(function (a) { return a.status === 'ACTIVE'; }).length;
+      $['statdone'].textContent = list.filter(function (a) { return a.status === 'DONE'; }).length;
+      $['statfailed'].textContent = list.filter(function (a) { return a.status === 'FAILED'; }).length;
+    }
+
+    function filteredAutomations() {
+      var q = state.searchQuery.toLowerCase().trim();
+      var list = state.canWrite ? state.automations : state.automations.filter(function (a) { return a.owner && a.owner.id === (state.me && state.me.id); });
+      return list.filter(function (a) {
+        if (state.statusFilter && a.status !== state.statusFilter) return false;
+        if (q) {
+          var hay = [a.name, a.prompt, a.scheduleType, a.rrule, a.scheduledAt].filter(Boolean).join(' ').toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTable() {
+      var list = filteredAutomations();
+      if (!state.me) {
+        $.loading.style.display = '';
+        $.loading.innerHTML = '<div class="auto-empty"><div class="auto-empty-icon">🔌</div><p>无法连接服务器</p></div>';
+        $.tableContainer.style.display = 'none';
+        return;
+      }
+      if (state.me.role === 'guest') {
+        $.loading.style.display = '';
+        $.loading.innerHTML = '<div class="auto-empty"><div class="auto-empty-icon">🚫</div><p>访客无权访问定时任务</p></div>';
+        $.tableContainer.style.display = 'none';
+        return;
+      }
+      if (list.length === 0) {
+        $.loading.style.display = '';
+        $.loading.innerHTML = '<div class="auto-empty"><div class="auto-empty-icon">📭</div><p>暂无任务' + (state.canWrite ? '，点击右上角「新建任务」创建' : '') + '</p></div>';
+        $.tableContainer.style.display = 'none';
+        return;
+      }
+      $.loading.style.display = 'none';
+      $.tableContainer.style.display = '';
+      var rows = list.map(function (a) {
+        var type = a.scheduleType === 'once' ? '单次' : '周期';
+        var schedule = a.scheduleType === 'once'
+          ? esc(a.scheduledAt || '—')
+          : esc((a.describe || a.rrule || ''));
+        var lastRun = fmtTime(a.lastRunAt);
+        var lastStatus = a.lastStatus ? statusBadge(a.lastStatus) : '<span style="color:var(--text-tertiary,#98989d)">未运行</span>';
+        var actions = '';
+        if (state.canWrite) {
+          actions = '<button class="auto-btn small" data-action="edit" data-id="' + esc(a.id) + '" data-i18n="common.edit">编辑</button>' +
+            '<button class="auto-btn small" data-action="run" data-id="' + esc(a.id) + '" title="立即执行一次">▶ 运行</button>' +
+            '<button class="auto-btn small" data-action="history" data-id="' + esc(a.id) + '">历史</button>' +
+            '<button class="auto-btn small danger" data-action="delete" data-id="' + esc(a.id) + '" data-i18n="common.delete">删除</button>';
+        } else {
+          actions = '<button class="auto-btn small" data-action="history" data-id="' + esc(a.id) + '">历史</button>';
+        }
+        var toggle = '';
+        if (state.canWrite) {
+          var checked = a.status === 'ACTIVE' ? ' checked' : '';
+          toggle = '<label class="auto-switch" title="' + (a.status === 'ACTIVE' ? '暂停' : '启用') + '">' +
+            '<input type="checkbox" data-action="toggle" data-id="' + esc(a.id) + '"' + checked + (a.status === 'RUNNING' || a.status === 'DONE' ? ' disabled' : '') + ' />' +
+            '<span class="auto-switch-slider"></span></label>';
+        }
+        return '<tr>' +
+          '<td><div class="auto-cell-name">' + esc(a.name) + '</div><div class="auto-cell-desc">' + esc(type) + '</div></td>' +
+          '<td><div class="auto-cell-prompt" title="' + esc(a.prompt) + '">' + esc(a.prompt) + '</div></td>' +
+          '<td title="' + esc(a.rrule || a.scheduledAt || '') + '">' + schedule + '</td>' +
+          '<td>' + toggle + ' ' + statusBadge(a.status) + '</td>' +
+          '<td>' + lastRun + '</td>' +
+          '<td>' + lastStatus + '</td>' +
+          '<td><div class="auto-cell-actions">' + actions + '</div></td>' +
+        '</tr>';
+      }).join('');
+      $.tableContainer.innerHTML = '<table class="auto-table"><thead><tr>' +
+        '<th>名称</th><th>内容</th><th>调度</th><th data-i18n="pg.automations.lbl.status">状态</th><th>最近运行</th><th>结果</th><th>操作</th>' +
+        '</tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+
+    function renderTemplateSection() {
+      var categories = ['all'].concat(Array.from(new Set(state.templates.map(function (t) { return t.category || 'other'; }))));
+      $.tplTabs = document.getElementById('tpl-tabs');
+      $.tplGrid = document.getElementById('tpl-grid');
+      var catLabels = { all: '全部', info: '资讯', study: '学习', work: '工作', life: '生活', health: '健康', fun: '趣味', other: '其他' };
+      $.tplTabs.innerHTML = categories.map(function (c) {
+        return '<button class="tpl-tab' + (c === state.tplCategory ? ' active' : '') + '" data-cat="' + esc(c) + '">' + (catLabels[c] || c) + '</button>';
+      }).join('');
+      var list = state.tplCategory === 'all' ? state.templates : state.templates.filter(function (t) { return (t.category || 'other') === state.tplCategory; });
+      if (list.length === 0) {
+        $.tplGrid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-tertiary,#98989d);font-size:12px;">该分类暂无模板</div>';
+        return;
+      }
+      $.tplGrid.innerHTML = list.map(function (t) {
+        var badge = t.builtin ? '<span class="tpl-badge builtin">内置</span>' : '<span class="tpl-badge mine">我的</span>';
+        var sched = t.scheduleType === 'once' ? esc(t.scheduledAt || '') : esc((t.rrule || ''));
+        return '<button class="tpl-card" data-tpl="' + esc(t.id) + '">' +
+          '<div class="tpl-card-name"><span class="tpl-card-name-text">' + esc(t.name) + '</span>' + badge + '</div>' +
+          '<div class="tpl-card-desc">' + esc(t.description || '') + '</div>' +
+          '<div class="tpl-card-meta"><span>' + (t.scheduleType === 'once' ? '单次' : '周期') + '</span><span>' + sched + '</span></div>' +
+        '</button>';
+      }).join('');
+      // 绑定模板卡片点击（预填模式）
+      $.tplGrid.querySelectorAll('[data-tpl]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          var t = state.templates.find(function (x) { return x.id === card.dataset.tpl; });
+          if (!t) return;
+          prefillFromTemplate(t);
+        });
+      });
+      // 绑定分类 tab
+      $.tplTabs.querySelectorAll('[data-cat]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          state.tplCategory = tab.dataset.cat;
+          renderTemplateSection();
+        });
+      });
+    }
+
+    // ══════════════════════════════════════════════
+    // Dialog form
+    // ══════════════════════════════════════════════
+    function syncScheduleFields() {
+      var type = $.fscheduleType.value;
+      var isRecurring = type === 'recurring';
+      $.wrapRecurring.style.display = isRecurring ? '' : 'none';
+      $.wrapOnce.style.display = isRecurring ? 'none' : '';
+      $.wrapTime.style.display = isRecurring ? '' : 'none';
+      var freq = $.ffreq.value;
+      $.wrapWeekday.style.display = isRecurring && freq === 'weekly' ? '' : 'none';
+      $.wrapMonthday.style.display = isRecurring && freq === 'monthly' ? '' : 'none';
+      $.wrapInterval.style.display = isRecurring && (freq === 'hourly' || freq === 'minutely') ? '' : 'none';
+      $.wrapRruleAdv.style.display = isRecurring && freq === 'custom' ? '' : 'none';
+    }
+
+    function openCreate() {
+      state.editingId = null;
+      $.dialogTitle.textContent = '新建任务';
+      $.formError.textContent = '';
+      $.fname.value = '';
+      $.fprompt.value = '';
+      $.fscheduleType.value = 'recurring';
+      $.ffreq.value = 'daily';
+      $.fweekday.value = 'MO';
+      $.fmonthday.value = '1';
+      $.finterval.value = '2';
+      $.ftime.value = '08:00';
+      $.fonceTime.value = '';
+      $.frruleAdv.value = '';
+      $.fstatus.value = 'ACTIVE';
+      $.fcwds.value = (state.me && state.me.workspacePath) ? state.me.workspacePath : '';
+      $.fexpert.value = '';
+      $.fconnector.value = '';
+      $.fvalidFrom.value = '';
+      $.fvalidUntil.value = '';
+      syncScheduleFields();
+      renderTemplateSection();
+      $.dialogOverlay.classList.remove('hidden');
+      setTimeout(function () { $.fname.focus(); }, 50);
+    }
+
+    function openEdit(a) {
+      state.editingId = a.id;
+      $.dialogTitle.textContent = '编辑任务';
+      $.formError.textContent = '';
+      $.fname.value = a.name || '';
+      $.fprompt.value = a.prompt || '';
+      $.fscheduleType.value = a.scheduleType || 'recurring';
+      if (a.scheduleType === 'once') {
+        $.fonceTime.value = (a.scheduledAt || '').slice(0, 16);
+      } else {
+        applyRruleToForm(a.rrule || '');
+      }
+      $.fstatus.value = (a.status === 'PAUSED') ? 'PAUSED' : 'ACTIVE';
+      $.fcwds.value = a.cwds || '';
+      $.fexpert.value = a.expertId || '';
+      $.fconnector.value = a.connectorIds && a.connectorIds[0] ? a.connectorIds[0] : '';
+      $.fvalidFrom.value = a.validFrom || '';
+      $.fvalidUntil.value = a.validUntil || '';
+      syncScheduleFields();
+      renderTemplateSection();
+      $.dialogOverlay.classList.remove('hidden');
+    }
+
+    function closeDialog() {
+      $.dialogOverlay.classList.add('hidden');
+      state.editingId = null;
+    }
+
+    function prefillFromTemplate(t) {
+      $.formError.textContent = '';
+      $.fname.value = t.name || '';
+      $.fprompt.value = t.prompt || '';
+      $.fscheduleType.value = t.scheduleType || 'recurring';
+      if (t.scheduleType === 'once') {
+        $.fonceTime.value = (t.scheduledAt || '').slice(0, 16);
+      } else {
+        applyRruleToForm(t.rrule || '');
+      }
+      $.fstatus.value = 'PAUSED'; // 从模板创建默认 PAUSED 防误触发，用户可改
+      syncScheduleFields();
+      showToast('已预填模板「' + t.name + '」，确认后保存（默认暂停，需手动启用）', 'info');
+    }
+
+    function collectForm() {
+      var type = $.fscheduleType.value;
+      var body = {
+        name: $.fname.value.trim(),
+        prompt: $.fprompt.value,
+        scheduleType: type,
+        status: $.fstatus.value,
+        cwds: $.fcwds.value.trim(),
+        validFrom: $.fvalidFrom.value || '',
+        validUntil: $.fvalidUntil.value || '',
+        expertId: $.fexpert.value || '',
+        connectorIds: $.fconnector.value ? [$.fconnector.value] : [],
+      };
+      if (type === 'once') {
+        body.scheduledAt = $.fonceTime.value;
+        body.rrule = '';
+      } else {
+        body.rrule = buildRrule();
+        body.scheduledAt = '';
+      }
+      return body;
+    }
+
+    function saveForm() {
+      var body = collectForm();
+      $.formError.textContent = '';
+      if (!body.name) { $.formError.textContent = '请填写任务名称'; return; }
+      if (!body.prompt) { $.formError.textContent = '请填写任务内容'; return; }
+      if (body.scheduleType === 'once' && !body.scheduledAt) { $.formError.textContent = '请填写单次执行时间'; return; }
+      if (body.scheduleType === 'recurring' && !body.rrule) { $.formError.textContent = '请填写 rrule'; return; }
+      var req = state.editingId
+        ? api('/api/automations/' + encodeURIComponent(state.editingId), 'PUT', body)
+        : api('/api/automations', 'POST', body);
+      req.then(function (d) {
+        if (d && d.ok) {
+          showToast('✅ 已保存' + (d.automation && d.automation.status === 'PAUSED' ? '（任务处于暂停状态，可在列表启用）' : ''), 'success');
+          closeDialog();
+          return loadAll();
+        }
+        $.formError.textContent = (d && d.error) || '保存失败';
+      }).catch(function (e) {
+        $.formError.textContent = '保存失败：' + (e && e.message);
+      });
+    }
+
+    function saveAsTemplate() {
+      var body = collectForm();
+      $.formError.textContent = '';
+      if (!body.name) { $.formError.textContent = '请填写模板名称'; return; }
+      if (!body.prompt) { $.formError.textContent = '请填写任务内容'; return; }
+      var tpl = {
+        name: body.name,
+        prompt: body.prompt,
+        scheduleType: body.scheduleType,
+        rrule: body.rrule || '',
+        scheduledAt: body.scheduledAt || '',
+      };
+      api('/api/automation-templates', 'POST', tpl).then(function (d) {
+        if (d && d.ok) {
+          showToast('✅ 已保存为自定义模板', 'success');
+          return loadTemplates().then(function () { renderTemplateSection(); });
+        }
+        $.formError.textContent = (d && d.error) || '保存模板失败';
+      }).catch(function (e) {
+        $.formError.textContent = '保存模板失败：' + (e && e.message);
+      });
+    }
+
+    // ══════════════════════════════════════════════
+    // Actions
+    // ══════════════════════════════════════════════
+    function toggleStatus(id, checked) {
+      var a = state.automations.find(function (x) { return x.id === id; });
+      if (!a) return;
+      api('/api/automations/' + encodeURIComponent(id), 'PUT', { status: checked ? 'ACTIVE' : 'PAUSED' }).then(function (d) {
+        if (d && d.ok) { showToast(checked ? '▶ 已启用' : '⏸ 已暂停', 'success'); return loadAll(); }
+        showToast((d && d.error) || '操作失败', 'error');
+      }).catch(function (e) { showToast('操作失败：' + e.message, 'error'); });
+    }
+
+    function runNow(id) {
+      api('/api/automations/' + encodeURIComponent(id) + '/run', 'POST', {}).then(function (d) {
+        if (d && d.ok) { showToast('▶ 已触发执行，请到「历史」查看进度', 'success'); }
+        else { showToast((d && d.error) || '触发失败', 'error'); }
+      }).catch(function (e) { showToast('触发失败：' + e.message, 'error'); });
+    }
+
+    function del(id) {
+      if (!confirm('确认删除该定时任务？此操作不可撤销。')) return;
+      api('/api/automations/' + encodeURIComponent(id), 'DELETE', {}).then(function (d) {
+        if (d && d.ok) { showToast('🗑 已删除', 'success'); return loadAll(); }
+        showToast((d && d.error) || '删除失败', 'error');
+      }).catch(function (e) { showToast('删除失败：' + e.message, 'error'); });
+    }
+
+    function openHistory(id) {
+      var a = state.automations.find(function (x) { return x.id === id; });
+      $.historyTitle.textContent = '运行历史 — ' + (a ? a.name : id);
+      $.historyList.innerHTML = '<div class="auto-loading"><div class="auto-loading-spinner"></div><div>加载...</div></div>';
+      $.historyOverlay.classList.remove('hidden');
+      api('/api/automations/' + encodeURIComponent(id) + '/history', 'GET', null).then(function (d) {
+        var history = (d && Array.isArray(d.history)) ? d.history : [];
+        if (history.length === 0) {
+          $.historyList.innerHTML = '<div class="auto-empty"><div class="auto-empty-icon">📭</div><p>暂无运行记录</p></div>';
+          return;
+        }
+        $.historyList.innerHTML = history.map(function (h) {
+          var status = statusBadge(h.status);
+          return '<div class="auto-history-item">' +
+            '<div class="h-time">' + fmtTime(h.triggeredAt) + '</div>' +
+            '<div class="h-body">' +
+              '<div>' + status + ' <span class="h-path">' + esc(h.execId || h.runId || '') + '</span></div>' +
+              (h.summary ? '<div class="h-summary">' + esc(h.summary) + '</div>' : '') +
+              (h.error ? '<div class="h-summary" style="color:#f87171;">' + esc(h.error) + '</div>' : '') +
+              (h.outputPath ? '<div class="h-path">📄 ' + esc(h.outputPath) + '</div>' : '') +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }).catch(function () {
+        $.historyList.innerHTML = '<div class="auto-empty"><p>加载失败</p></div>';
+      });
+    }
+
+    // ══════════════════════════════════════════════
+    // Load
+    // ══════════════════════════════════════════════
+    function loadAll() {
+      $.navStatus.textContent = '加载中...';
+      Promise.all([loadMe(), loadAutomations(), loadTemplates(), loadExperts(), loadConnectors()]).then(function (results) {
+        state.me = results[0];
+        state.automations = results[1];
+        state.templates = results[2];
+        state.experts = results[3];
+        state.connectors = results[4];
+        var role = state.me && state.me.role;
+        state.canWrite = role === 'admin' || role === 'leader' || role === 'user';
+        state.canCreate = role === 'admin' || role === 'leader' || role === 'user';
+        // 后端已在自动化记录里附加调度描述（describeSchedule）
+        state.automations.forEach(function (a) { if (!a.describe) a.describe = describeFromFields(a); });
+        renderExpertOptions();
+        renderConnectorOptions();
+        renderStats();
+        renderTable();
+        $.newBtn.style.display = state.canCreate ? '' : 'none';
+        $.navStatus.textContent = '已加载 ' + state.automations.length + ' 个任务';
+      }).catch(function () {
+        $.navStatus.textContent = '加载失败';
+        showToast('无法连接服务器', 'error');
+      });
+    }
+
+    function describeFromFields(a) {
+      if (a.scheduleType === 'once') return a.scheduledAt || '单次';
+      if (!a.rrule) return '';
+      var m = a.rrule.match(/FREQ=(\w+)/);
+      var freq = m ? m[1] : '';
+      var byDay = (a.rrule.match(/BYDAY=([^;]+)/) || [])[1];
+      var byHour = (a.rrule.match(/BYHOUR=([^;]+)/) || [])[1];
+      var byMinute = (a.rrule.match(/BYMINUTE=([^;]+)/) || [])[1];
+      var dayNames = { DAILY: '每天', WEEKLY: byDay ? '每周' + byDay.split(',').map(function (d) { return '周' + { MO: '一', TU: '二', WE: '三', TH: '四', FR: '五', SA: '六', SU: '日' }[d]; }).join('/') : '每周', MONTHLY: '每月', HOURLY: '每 N 小时', MINUTELY: '每 N 分钟' };
+      var time = '';
+      if (byHour) time = ' ' + byHour + '点' + (byMinute && byMinute !== '0' ? ' ' + byMinute + '分' : '');
+      return (dayNames[freq] || freq) + time;
+    }
+
+    function renderExpertOptions() {
+      var html = '<option value="">（不指定）</option>';
+      state.experts.forEach(function (e) {
+        if (!e || !e.id) return;
+        html += '<option value="' + esc(e.id) + '">' + esc((e.icon || '') + ' ' + e.name) + '</option>';
+      });
+      $.fexpert.innerHTML = html;
+    }
+    function renderConnectorOptions() {
+      var html = '<option value="">（不指定）</option>';
+      state.connectors.forEach(function (c) {
+        if (!c || !c.id) return;
+        html += '<option value="' + esc(c.id) + '">' + esc(c.name || c.id) + '</option>';
+      });
+      $.fconnector.innerHTML = html;
+    }
+
+    // ══════════════════════════════════════════════
+    // Events
+    // ══════════════════════════════════════════════
+    cacheDom();
+
+    $.searchInput.addEventListener('input', function (e) { state.searchQuery = e.target.value; renderTable(); });
+    $.statusSelect.addEventListener('change', function (e) { state.statusFilter = e.target.value; renderTable(); });
+    $.refreshBtn.addEventListener('click', loadAll);
+    $.newBtn.addEventListener('click', openCreate);
+    $.dialogClose.addEventListener('click', closeDialog);
+    $.dialogCancel.addEventListener('click', closeDialog);
+    $.dialogOverlay.addEventListener('click', function (e) { if (e.target === $.dialogOverlay) closeDialog(); });
+    $.dialogSave.addEventListener('click', saveForm);
+    $.saveTemplate.addEventListener('click', saveAsTemplate);
+    $.fscheduleType.addEventListener('change', syncScheduleFields);
+    $.ffreq.addEventListener('change', syncScheduleFields);
+    $.historyClose.addEventListener('click', function () { $.historyOverlay.classList.add('hidden'); });
+    $.historyOverlay.addEventListener('click', function (e) { if (e.target === $.historyOverlay) $.historyOverlay.classList.add('hidden'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDialog(); $.historyOverlay.classList.add('hidden'); } });
+
+    $.tableContainer.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      var action = btn.dataset.action;
+      var id = btn.dataset.id;
+      if (action === 'edit') {
+        var a = state.automations.find(function (x) { return x.id === id; });
+        if (a) openEdit(a);
+      } else if (action === 'run') { runNow(id); }
+      else if (action === 'history') { openHistory(id); }
+      else if (action === 'delete') { del(id); }
+      else if (action === 'toggle') { toggleStatus(id, btn.checked); }
+    });
+
+    // 表单回车提交
+    $.form.addEventListener('submit', function (e) { e.preventDefault(); saveForm(); });
+
+    // ══════════════════════════════════════════════
+    // Init
+    // ══════════════════════════════════════════════
+    loadAll();
+    var parentTheme = localStorage.getItem('qcli-theme') || 'xuan';
+    document.documentElement.setAttribute('data-theme', parentTheme);
+  })();
+  </script>
+</body>
+</html>

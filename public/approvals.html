@@ -1,0 +1,44 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE details.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.approvals.title">待审批 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <link rel="stylesheet" href="/css/users.css" />
+  <link rel="stylesheet" href="/css/standalone-page.css" />
+</head>
+<body class="sa-page">
+  <nav class="sa-nav">
+    <span class="sa-nav-title" data-i18n="nav.approvals">✅ 待审批</span>
+    <span class="sa-nav-spacer"></span>
+    <a class="sa-nav-link" href="/connectors.html" data-i18n="nav.connectors">🔌 连接器</a>
+    <a class="sa-nav-link" href="/users.html" data-i18n="nav.members">👥 成员与权限</a>
+    <a class="sa-nav-link" href="/profile.html" data-i18n="nav.profile">🎭 人设</a>
+    <a class="sa-nav-back" href="/" onclick="event.preventDefault(); location.href='/';" data-i18n="nav.backToPanel">← 返回主面板</a>
+  </nav>
+
+  <div class="adm-layout">
+    <section class="adm-card">
+      <h2 class="adm-h2"><span data-i18n="pg.approvals.h2">待审批</span> <span class="apr-count" id="pending-count">0</span></h2>
+      <div class="adm-note" id="apr-banner">老板审批闸（锁②）：涉及「公共记录改动」的操作会在此等待老板或部门领导批准。仅企业模式下老板或部门领导可访问。</div>
+      <div id="pending-list"></div>
+    </section>
+
+    <section class="adm-card">
+      <h2 class="adm-h2" data-i18n="pg.approvals.sec.done">已处理</h2>
+      <div id="history-list"></div>
+    </section>
+  </div>
+
+  <script src="/js/approvals.js"></script>
+  <script src="/components/auth-gate.js"></script>
+</body>
+</html>

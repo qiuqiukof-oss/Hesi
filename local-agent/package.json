@@ -1,0 +1,20 @@
+{
+  "name": "hesi-local-agent",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Hesi 本地代理（员工机薄代理）：出站连接服务端，执行本机 terminal/文件工具",
+  "main": "local-agent.js",
+  "bin": {
+    "hesi-local-agent": "local-agent.js"
+  },
+  "scripts": {
+    "start": "node local-agent.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

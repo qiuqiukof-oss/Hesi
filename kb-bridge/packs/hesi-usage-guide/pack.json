@@ -1,0 +1,11 @@
+{
+  "id": "hesi-usage-guide",
+  "name": "Hesi 使用说明（全部功能）",
+  "version": "1.0.0",
+  "scale": "small",
+  "industry": "通用",
+  "locale": "zh-CN",
+  "description": "Hesi（跑在浏览器里的终端 + AI 智能体中枢）全部前端功能的口语化使用说明：每个功能怎么打开、用来干什么，不含任何代码解释。",
+  "license": { "mode": "open" },
+  "contentStats": { "docs": 8, "faqs": 13 }
+}

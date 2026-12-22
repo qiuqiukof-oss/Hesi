@@ -1,0 +1,11 @@
+L1 opencode: writes opencode.json with v1.18 permission model
+L7: uploads 忽略 ?mime=，按扩展名推导 Content-Type
+P1-A execScopeDecision: 命令含工作区外绝对路径必须拒绝
+buildAgentDenyConfig 为 opencode 在本人沙箱写入 deny 配置（不堵本人目录）
+deleteTable
+fenced code block produces md-code-block with escaped content
+session cookie secure 与 HTTPS 模式联动
+test\\eslint-exec-rule.test.js
+test\\plan-agent-selection.test.mjs
+配证书（可读）→ https server，TLS 握手成功
+附件注入：用户子目录文件可被命中（M2 隔离回归，AI 能读到上传附件）

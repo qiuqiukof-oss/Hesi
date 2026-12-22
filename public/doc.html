@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.doc.title">文档编辑器 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <link rel="stylesheet" href="/css/doc.css" />
+</head>
+<body>
+  <header class="doc-header">
+    <a class="back" href="/workspace" data-i18n="pg.doc.toWorkspace">← 工作区</a>
+    <span id="title" class="doc-title">文档</span>
+    <span id="realtime-status" class="rt-status off" title="实时协作状态">● 实时关闭</span>
+    <button id="realtime-toggle" class="btn-ghost" title="开启后，其他打开此文档的人会实时看到你的改动" data-i18n="pg.doc.btn.coll">实时协作</button>
+    <button id="mode-toggle" class="btn-ghost" title="切换 所见即所得 / 源码 模式（Ctrl+Shift+M）" data-i18n="pg.doc.btn.source">源码</button>
+    <button id="history" class="btn-ghost" title="查看历史版本并回滚（写前自动快照，保留最近 20 版）" data-i18n="pg.doc.btn.history">历史</button>
+    <button id="save" data-i18n="common.save">保存</button>
+  </header>
+  <div class="doc-body">
+    <main class="doc-main">
+      <div id="doc-editor" class="doc-wysiwyg" aria-label="文档（所见即所得：点任意段落直接编辑）"></div>
+      <textarea id="editor" placeholder="在此用 Markdown 编写内容..."></textarea>
+      <div id="preview" class="doc-preview"></div>
+    </main>
+    <aside id="meta" class="doc-meta">
+      <div class="meta-block">
+        <h3><span data-i18n="pg.doc.h3Backlinks">反向链接</span> <span class="meta-hint">[[其他文档]] 指向本文</span></h3>
+        <div id="backlinks" class="meta-list"><p class="empty" data-i18n="pg.doc.empty">暂无</p></div>
+      </div>
+      <div class="meta-block">
+        <h3 data-i18n="pg.doc.sec.tags">标签</h3>
+        <div id="tags" class="meta-tags"><p class="empty" data-i18n="pg.doc.emptyTags">暂无 #标签</p></div>
+      </div>
+    </aside>
+  </div>
+  <div id="history-panel" class="history-panel" style="display:none"></div>
+  <div id="toast" class="toast"></div>
+  <script src="/js/wsync.js"></script>
+  <script type="module" src="/js/doc.js"></script>
+  <script src="/components/auth-gate.js"></script>
+</body>
+</html>

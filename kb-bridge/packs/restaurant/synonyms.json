@@ -1,0 +1,14 @@
+[
+  { "canonical": "门店", "terms": ["店铺", "分店", "店面", "store"] },
+  { "canonical": "加盟", "terms": ["特许经营", "连锁加盟", "特许"] },
+  { "canonical": "食安", "terms": ["食品安全", "卫生", "安全"] },
+  { "canonical": "留样", "terms": ["食品留样", "样品留存"] },
+  { "canonical": "健康证", "terms": ["体检证", "从业健康证"] },
+  { "canonical": "会员", "terms": ["熟客", "老客", "vip"] },
+  { "canonical": "积分", "terms": ["会员分", "积分抵现"] },
+  { "canonical": "储值", "terms": ["充值", "预付", "储值卡"] },
+  { "canonical": "营销", "terms": ["促销", "活动", "引流"] },
+  { "canonical": "翻台", "terms": ["翻台率", "翻台数"] },
+  { "canonical": "SOP", "terms": ["标准流程", "操作规范", "标准作业"] },
+  { "canonical": "私域", "terms": ["社群", "企微群", "微信社群"] }
+]

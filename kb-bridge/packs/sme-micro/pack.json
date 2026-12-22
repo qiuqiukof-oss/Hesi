@@ -1,0 +1,11 @@
+{
+  "id": "sme-micro",
+  "name": "微型企业通用知识库（模拟）",
+  "version": "1.0.0",
+  "scale": "micro",
+  "industry": "通用/跨行业",
+  "locale": "zh-CN",
+  "description": "少于 20 人微型团队/工作室的模拟知识库，极简、口语化、可直接落地。全部为模拟内容，不含任何真实企业数据。",
+  "license": { "mode": "open", "maxDocs": 9999 },
+  "contentStats": { "docs": 4, "faqs": 6 }
+}

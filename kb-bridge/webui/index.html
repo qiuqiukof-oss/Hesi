@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知识库桥 · KB-Bridge</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" id="brand-logo">📚</span>
+      <span class="brand-name" id="brand-name">知识库桥</span>
+      <span class="brand-sub" id="brand-sub">KB-Bridge</span>
+    </div>
+    <div class="status" id="status" title="运行状态">…</div>
+  </header>
+
+  <main class="container">
+    <h1 class="headline" id="headline">Q企业知识库</h1>
+    <form id="search-form" class="search-form">
+      <input id="q" class="search-input" type="text" autocomplete="off"
+             placeholder="例如：小规模纳税人怎么报税？试用期多久？差旅费报销标准" />
+      <button type="submit" class="search-btn">检索</button>
+    </form>
+    <section id="guide" class="guide">
+      <p class="guide-intro">输入企业相关的问题，从<strong>已加载的行业知识包与本地文档</strong>中检索<strong>带出处的答案</strong>。检索在本地完成，数据不出域。</p>
+
+      <div class="guide-cols">
+        <div class="guide-card">
+          <h4>📦 已加载知识包</h4>
+          <ul id="pack-list" class="pack-list"><li class="loading">加载中…</li></ul>
+          <div id="doc-count" class="doc-count"></div>
+        </div>
+        <div class="guide-card">
+          <h4>🚀 使用步骤</h4>
+          <ol class="steps">
+            <li>在上方输入框描述问题，尽量具体（如"差旅费报销标准"）。</li>
+            <li>点击「检索」或按回车，系统用 BM25 在所有知识包中匹配。</li>
+            <li>查看命中结果——每张卡片标注<strong>知识包来源与文档出处</strong>，可据此溯源。</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="examples">
+        <div class="examples-title">💡 试试这些问题（点击直接检索）</div>
+        <div id="example-queries" class="example-chips">
+          <button type="button" class="ex-chip">小规模纳税人怎么报税？</button>
+          <button type="button" class="ex-chip">门店开业前检查清单</button>
+          <button type="button" class="ex-chip">试用期多久？</button>
+          <button type="button" class="ex-chip">差旅费报销标准</button>
+          <button type="button" class="ex-chip">发票怎么开？</button>
+        </div>
+      </div>
+
+      <p class="guide-tip">💡 也可在 <strong>Hesi</strong> 中直接问 AI 财税 / 行业问题，它会自动调用 <code>kb_search</code> 并引用知识库内容作答（需 KB-Bridge 服务在运行）。</p>
+    </section>
+
+    <div id="results" class="results"></div>
+  </main>
+
+  <footer class="footer">
+    <span id="footer-text">KB-Bridge · 私有化知识库检索</span>
+    <span id="disclaimer" class="disclaimer">本回答由 AI 基于知识库生成，仅供参考，具体以官方文件 / 人工确认为准。</span>
+  </footer>
+
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

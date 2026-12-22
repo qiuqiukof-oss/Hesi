@@ -1,0 +1,594 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE for details.
+-->
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.experts.title">专家广场 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <link rel="stylesheet" href="/css/experts.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+<style id="page-scroll-guard">html, body { overflow-y: auto; }</style>
+</head>
+<body class="sa-page">
+  <!-- Top Nav -->
+  <nav class="sa-nav">
+    <a class="sa-nav-back" href="/" onclick="event.preventDefault(); location.href='/';" data-i18n="nav.backToApp">&larr; 返回主应用</a>
+    <span class="sa-nav-title" data-i18n="nav.experts">🧑‍💼 专家广场</span>
+    <span class="sa-nav-subtitle" data-i18n="pg.experts.subtitle">浏览 · 收藏 · 设为当前角色</span>
+    <span class="sa-nav-spacer"></span>
+    <span class="sa-nav-status" id="exp-nav-status">加载中...</span>
+  </nav>
+
+  <!-- Header -->
+  <div class="exp-header">
+    <h1 data-i18n="nav.experts">🧑‍💼 专家广场</h1>
+    <p data-i18n="pg.experts.intro">WorkBuddy 专家与技能包人设 · 设为当前角色后，下一次聊天即以该专家身份回复</p>
+    <div class="exp-stats">
+      <span class="exp-stat">🎯 总数 <span class="exp-stat-value" id="exp-stat-total">0</span></span>
+      <span class="exp-stat">⭐ 真专家 <span class="exp-stat-value" id="exp-stat-expert">0</span></span>
+      <span class="exp-stat">🛠 技能包agent <span class="exp-stat-value" id="exp-stat-skill">0</span></span>
+      <span class="exp-stat">🏠 内置 <span class="exp-stat-value" id="exp-stat-builtin">0</span></span>
+      <span class="exp-stat">✏️ 自定义 <span class="exp-stat-value" id="exp-stat-custom">0</span></span>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="exp-tabs" id="exp-tabs">
+    <button class="exp-tab active" data-tab="all">全部 <span class="exp-tab-count" id="exp-count-all">0</span></button>
+    <button class="exp-tab" data-tab="expert">⭐ 真专家 <span class="exp-tab-count" id="exp-count-expert">0</span></button>
+    <button class="exp-tab" data-tab="skill">🛠 技能包agent <span class="exp-tab-count" id="exp-count-skill">0</span></button>
+    <button class="exp-tab" data-tab="builtin">🏠 内置 <span class="exp-tab-count" id="exp-count-builtin">0</span></button>
+    <button class="exp-tab" data-tab="custom">✏️ 自定义 <span class="exp-tab-count" id="exp-count-custom">0</span></button>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="exp-toolbar">
+    <div class="exp-search-wrap">
+      <span class="exp-search-icon">🔍</span>
+      <input type="text" class="exp-search-input" id="exp-search-input" placeholder="搜索名称、描述、标签、技能..." />
+    </div>
+    <select class="exp-select" id="exp-source-select" title="来源筛选">
+      <option value="" data-i18n="pg.experts.opt.allSources">全部来源</option>
+    </select>
+    <button class="exp-refresh-btn" id="exp-refresh-btn"><span class="exp-refresh-icon">🔄</span data-i18n="common.refresh">刷新</button>
+    <button class="exp-import-btn" id="exp-import-btn" title="管理员：从 WorkBuddy 市场重新导入专家（幂等）">📥 导入市场</button>
+  </div>
+
+  <div class="exp-scroll">
+    <div class="exp-content">
+      <div class="exp-grid" id="exp-grid">
+        <div class="exp-loading"><div class="exp-loading-spinner"></div><div>加载专家...</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Dialog -->
+  <div class="exp-dialog-overlay hidden" id="exp-dialog-overlay">
+    <div class="exp-dialog">
+      <div class="exp-dialog-header">
+        <div class="exp-dialog-avatar" id="exp-dialog-avatar"></div>
+        <div class="exp-dialog-title">
+          <div class="exp-dialog-name" id="exp-dialog-name">—</div>
+          <div class="exp-dialog-sub" id="exp-dialog-sub">—</div>
+        </div>
+        <button class="exp-dialog-close" id="exp-dialog-close" title="关闭">✕</button>
+      </div>
+      <div class="exp-dialog-body" id="exp-dialog-body"></div>
+      <div class="exp-dialog-footer">
+        <button class="exp-action-btn ghost" id="exp-dialog-fav">☆ 收藏</button>
+        <button class="exp-action-btn primary" id="exp-dialog-setrole">设为当前角色</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="exp-toast" id="exp-toast"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // ══════════════════════════════════════════════
+    // State
+    // ══════════════════════════════════════════════
+    var state = {
+      experts: [],
+      me: null,
+      summary: null,
+      tab: 'all',
+      searchQuery: '',
+      source: '',
+      current: null, // detail dialog expert
+      refreshing: false,
+    };
+
+    // ══════════════════════════════════════════════
+    // localStorage helpers（与 personalization.js 同 key，免 bundle 依赖）
+    // ══════════════════════════════════════════════
+    var ROLE_KEY = 'qcli-role';
+    var FAV_KEY = 'hesi-expert-favs';
+    var FAV_MAX = 20;
+
+    function getRole() {
+      try { return localStorage.getItem(ROLE_KEY) || 'default'; } catch { return 'default'; }
+    }
+    function setRole(id) {
+      try { localStorage.setItem(ROLE_KEY, id || 'default'); } catch { /* ignore */ }
+    }
+    function getFavs() {
+      try { return JSON.parse(localStorage.getItem(FAV_KEY) || '[]'); } catch { return []; }
+    }
+    function setFavs(list) {
+      try { localStorage.setItem(FAV_KEY, JSON.stringify(list.slice(0, FAV_MAX))); } catch { /* ignore */ }
+    }
+    function addFav(id) {
+      var favs = getFavs().filter(function (x) { return x !== id; });
+      favs.unshift(id);
+      setFavs(favs);
+    }
+    function removeFav(id) {
+      setFavs(getFavs().filter(function (x) { return x !== id; }));
+    }
+    function isFav(id) {
+      return getFavs().indexOf(id) !== -1;
+    }
+
+    // ══════════════════════════════════════════════
+    // DOM refs
+    // ══════════════════════════════════════════════
+    var $ = {};
+    function cacheDom() {
+      $.tabs = document.getElementById('exp-tabs');
+      $.searchInput = document.getElementById('exp-search-input');
+      $.sourceSelect = document.getElementById('exp-source-select');
+      $.refreshBtn = document.getElementById('exp-refresh-btn');
+      $.importBtn = document.getElementById('exp-import-btn');
+      $.navStatus = document.getElementById('exp-nav-status');
+      $.grid = document.getElementById('exp-grid');
+      $.toast = document.getElementById('exp-toast');
+      $.dialogOverlay = document.getElementById('exp-dialog-overlay');
+      $.dialogAvatar = document.getElementById('exp-dialog-avatar');
+      $.dialogName = document.getElementById('exp-dialog-name');
+      $.dialogSub = document.getElementById('exp-dialog-sub');
+      $.dialogBody = document.getElementById('exp-dialog-body');
+      $.dialogFav = document.getElementById('exp-dialog-fav');
+      $.dialogSetRole = document.getElementById('exp-dialog-setrole');
+      $.dialogClose = document.getElementById('exp-dialog-close');
+      ['total', 'expert', 'skill', 'builtin', 'custom'].forEach(function (k) {
+        $['stat' + k] = document.getElementById('exp-stat-' + k);
+        $['count' + k] = document.getElementById('exp-count-' + k);
+      });
+    }
+
+    // ══════════════════════════════════════════════
+    // Utilities
+    // ══════════════════════════════════════════════
+    function esc(s) {
+      if (s == null) return '';
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function showToast(msg, type) {
+      $.toast.textContent = msg;
+      $.toast.className = 'exp-toast ' + (type || 'info') + ' show';
+      clearTimeout($.toast._t);
+      $.toast._t = setTimeout(function () { $.toast.className = 'exp-toast'; }, 3200);
+    }
+    function avatarUrl(id) {
+      return '/api/experts/' + encodeURIComponent(id) + '/avatar';
+    }
+    function sourceLabel(e) {
+      if (e.source === 'builtin') return { text: '内置', cls: 'builtin' };
+      if (e.source === 'custom') return { text: '自定义', cls: 'custom' };
+      var wb = e.wb || {};
+      if (wb.expertType === 'agent') return { text: '真专家', cls: 'expert' };
+      return { text: '技能包', cls: 'skill' };
+    }
+    function marketLabel(market) {
+      var map = {
+        experts: 'experts',
+        cb_teams_marketplace: 'CB Teams',
+        codebuddy_plugins_official: '官方插件',
+      };
+      return map[String(market || '').replace(/-/g, '_')] || market || '';
+    }
+    function tagsOf(e) {
+      var wb = e.wb || {};
+      return (wb.tagsZh && wb.tagsZh.length ? wb.tagsZh : (wb.tagsEn || [])).slice(0, 4);
+    }
+
+    // ══════════════════════════════════════════════
+    // API
+    // ══════════════════════════════════════════════
+    function fetchJSON(url, opts) {
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 12000);
+      return fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal, credentials: 'same-origin' }))
+        .then(function (r) { clearTimeout(timer); return r; })
+        .catch(function (e) { clearTimeout(timer); throw e; });
+    }
+
+    function loadExperts() {
+      return fetchJSON('/api/experts')
+        .then(function (r) { return r.json(); })
+        .then(function (d) { return (d && Array.isArray(d.experts)) ? d.experts : []; })
+        .catch(function () { return []; });
+    }
+    function loadMe() {
+      return fetchJSON('/api/auth/me')
+        .then(function (r) { return r.json(); })
+        .then(function (d) { return (d && d.user) || null; })
+        .catch(function () { return null; });
+    }
+    function loadSummary() {
+      return fetchJSON('/api/expert-market/summary')
+        .then(function (r) { return r.json(); })
+        .then(function (d) { return d && d.ok ? d.summary : null; })
+        .catch(function () { return null; });
+    }
+    function triggerImport() {
+      return fetchJSON('/api/expert-market/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      }).then(function (r) { return r.json(); });
+    }
+
+    // ══════════════════════════════════════════════
+    // Rendering
+    // ══════════════════════════════════════════════
+    function classify(e) {
+      if (e.source === 'builtin') return 'builtin';
+      if (e.source === 'custom') return 'custom';
+      var wb = e.wb || {};
+      if (wb.expertType === 'agent') return 'expert';
+      return 'skill';
+    }
+    function matchesTab(e, tab) {
+      if (tab === 'all') return true;
+      return classify(e) === tab;
+    }
+    function matchesSource(e, source) {
+      if (!source) return true;
+      if (source === 'builtin' || source === 'custom' || source === 'wb-import') return e.source === source;
+      return !!(e.wb && e.wb.market === source);
+    }
+    function matchesSearch(e, q) {
+      if (!q) return true;
+      var wb = e.wb || {};
+      var hay = [e.name, e.nameEn, e.description]
+        .concat(e.allowedSkills || [])
+        .concat(wb.tagsZh || []).concat(wb.tagsEn || [])
+        .concat(wb.quickPromptsZh || [])
+        .filter(Boolean).join(' ').toLowerCase();
+      return hay.indexOf(q) !== -1;
+    }
+    function filteredExperts() {
+      var q = state.searchQuery.toLowerCase().trim();
+      return state.experts.filter(function (e) {
+        return matchesTab(e, state.tab) && matchesSource(e, state.source) && matchesSearch(e, q);
+      });
+    }
+
+    function renderStats() {
+      var counts = { all: 0, expert: 0, skill: 0, builtin: 0, custom: 0 };
+      state.experts.forEach(function (e) {
+        counts.all += 1;
+        counts[classify(e)] += 1;
+      });
+      ['total', 'expert', 'skill', 'builtin', 'custom'].forEach(function (k) {
+        var v = k === 'total' ? counts.all : counts[k];
+        if ($['stat' + k]) $['stat' + k].textContent = v;
+        if ($['count' + k]) $['count' + k].textContent = v;
+      });
+    }
+
+    function renderSourceSelect() {
+      var current = $.sourceSelect.value;
+      var seen = [];
+      state.experts.forEach(function (e) {
+        if (e.source === 'builtin' && seen.indexOf('builtin') === -1) seen.push('builtin');
+        else if (e.source === 'custom' && seen.indexOf('custom') === -1) seen.push('custom');
+        else if (e.wb && e.wb.market && seen.indexOf(e.wb.market) === -1) seen.push(e.wb.market);
+      });
+      seen.sort();
+      var html = '<option value="">全部来源</option>';
+      var labels = {
+        builtin: '🏠 内置',
+        custom: '✏️ 自定义',
+        experts: '📦 experts',
+        cb_teams_marketplace: '🏪 CB Teams',
+        'codebuddy-plugins-official': '🌐 官方插件',
+      };
+      seen.forEach(function (s) {
+        var selected = s === current ? ' selected' : '';
+        html += '<option value="' + esc(s) + '"' + selected + '>' + (labels[s] || esc(s)) + '</option>';
+      });
+      $.sourceSelect.innerHTML = html;
+      $.sourceSelect.value = current;
+    }
+
+    function renderCard(e) {
+      var faved = isFav(e.id);
+      var wb = e.wb || {};
+      var tags = tagsOf(e).map(function (t) { return '<span class="exp-tag">#' + esc(t) + '</span>'; }).join('');
+      var src = sourceLabel(e);
+      var srcTag = '<span class="exp-tag ' + src.cls + '">' + esc(src.text) + '</span>';
+      var market = wb.market ? '<span class="exp-tag">' + esc(marketLabel(wb.market)) + '</span>' : '';
+      var personaLen = (e.persona || '').length;
+      return '<div class="exp-card' + (faved ? ' faved' : '') + '" data-id="' + esc(e.id) + '">' +
+        '<div class="exp-card-header">' +
+          '<div class="exp-card-avatar">' + avatarHtml(e) + '</div>' +
+          '<div class="exp-card-info">' +
+            '<div class="exp-card-name" title="' + esc(e.name) + '">' + esc(e.name) + '</div>' +
+            '<div class="exp-card-sub">' + esc(e.nameEn || e.id) + '</div>' +
+          '</div>' +
+          '<button class="exp-action-btn fav' + (faved ? ' on' : '') + '" data-action="fav" title="' + (faved ? '取消收藏' : '收藏') + '">' + (faved ? '★' : '☆') + '</button>' +
+        '</div>' +
+        '<div class="exp-card-desc">' + esc(e.description || '暂无描述') + '</div>' +
+        '<div class="exp-card-tags">' + tags + srcTag + market + '</div>' +
+        '<div class="exp-card-footer">' +
+          '<div class="exp-card-meta">' +
+            '<span>👤 ' + esc(personaLen) + ' 字</span>' +
+            (wb.packageName ? '<span title="' + esc(wb.packageName) + '">📦</span>' : '') +
+          '</div>' +
+          '<div class="exp-card-actions">' +
+            '<button class="exp-action-btn ghost" data-action="detail">查看详情</button>' +
+            '<button class="exp-action-btn primary" data-action="setrole">设为当前角色</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function avatarHtml(e) {
+      var wb = e.wb || {};
+      var emoji = '<span style="font-size:28px;">' + esc(e.icon || '🧠') + '</span>';
+      // 有头像文件时显示图片（覆盖在 emoji 之上），加载失败自动回落 emoji
+      if (wb.avatarFile) {
+        return emoji + '<img src="' + esc(avatarUrl(e.id)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'" />';
+      }
+      return emoji;
+    }
+
+    function renderGrid() {
+      var list = filteredExperts();
+      if (list.length === 0) {
+        $.grid.innerHTML = '<div class="exp-empty"><div class="exp-empty-icon">🔍</div><p>没有匹配的专家</p></div>';
+        return;
+      }
+      $.grid.innerHTML = list.map(renderCard).join('');
+    }
+
+    // ══════════════════════════════════════════════
+    // Detail dialog
+    // ══════════════════════════════════════════════
+    function openDetail(id) {
+      var e = state.experts.find(function (x) { return x.id === id; });
+      if (!e) return;
+      state.current = e;
+      var wb = e.wb || {};
+      $.dialogAvatar.innerHTML = avatarHtml(e);
+      $.dialogName.textContent = e.name;
+      var subParts = [];
+      if (e.nameEn) subParts.push(e.nameEn);
+      subParts.push(e.id);
+      $.dialogSub.textContent = subParts.join(' · ');
+
+      var html = '';
+      // persona
+      html += '<div class="exp-dialog-section"><div class="exp-dialog-section-title">人设（persona）</div>' +
+        '<div class="exp-persona">' + esc(e.persona || '（无）') + '</div></div>';
+      // quick prompts
+      var prompts = (wb.quickPromptsZh && wb.quickPromptsZh.length ? wb.quickPromptsZh : wb.quickPromptsEn) || [];
+      if (prompts.length) {
+        html += '<div class="exp-dialog-section"><div class="exp-dialog-section-title">快捷提问</div><div class="exp-quick-prompts">' +
+          prompts.slice(0, 5).map(function (p) {
+            return '<button class="exp-quick-prompt" data-action="quick">' + esc(p) + '</button>';
+          }).join('') + '</div></div>';
+      }
+      // skills
+      if (e.allowedSkills && e.allowedSkills.length) {
+        html += '<div class="exp-dialog-section"><div class="exp-dialog-section-title">可用技能（信息性提示，聊天时显式引用生效）</div>' +
+          '<div class="exp-skill-chips">' + e.allowedSkills.slice(0, 24).map(function (s) {
+            return '<span class="exp-skill-chip">' + esc(s) + '</span>';
+          }).join('') + (e.allowedSkills.length > 24 ? '<span class="exp-tag">+' + (e.allowedSkills.length - 24) + '</span>' : '') + '</div></div>';
+      }
+      // wb meta
+      var rows = [];
+      if (wb.market) rows.push(['来源市场', marketLabel(wb.market)]);
+      if (wb.packageName) rows.push(['包名', wb.packageName]);
+      if (wb.packageVersion) rows.push(['版本', wb.packageVersion]);
+      if (wb.agentFile) rows.push(['Agent 文件', wb.agentFile]);
+      if (wb.expertType) rows.push(['类型', wb.expertType === 'agent' ? '真专家' : '技能包 agent']);
+      if (wb.categoryId) rows.push(['分类', wb.categoryId]);
+      if (wb.agentTools && wb.agentTools.length) rows.push(['声明的工具', wb.agentTools.join(', ')]);
+      if (e.source) rows.push(['来源', e.source]);
+      if (wb.importedAt) rows.push(['导入时间', new Date(wb.importedAt).toLocaleString()]);
+      if (rows.length) {
+        html += '<div class="exp-dialog-section"><div class="exp-dialog-section-title">来源信息</div><div class="exp-meta-grid">' +
+          rows.map(function (r) { return '<div class="k">' + esc(r[0]) + '</div><div class="v">' + esc(r[1]) + '</div>'; }).join('') +
+          '</div></div>';
+      }
+      $.dialogBody.innerHTML = html;
+      $.dialogFav.textContent = isFav(e.id) ? '★ 已收藏' : '☆ 收藏';
+      $.dialogFav.classList.toggle('on', isFav(e.id));
+      $.dialogOverlay.classList.remove('hidden');
+    }
+
+    function closeDetail() {
+      $.dialogOverlay.classList.add('hidden');
+      state.current = null;
+    }
+
+    // ══════════════════════════════════════════════
+    // Actions
+    // ══════════════════════════════════════════════
+    function setCurrentRole(e) {
+      setRole(e.id);
+      addFav(e.id);
+      showToast('✅ 已切换为「' + e.name + '」，下一次聊天生效', 'success');
+      renderGrid();
+      if (state.current && state.current.id === e.id) {
+        $.dialogFav.textContent = '★ 已收藏';
+        $.dialogFav.classList.add('on');
+      }
+    }
+
+    function toggleFav(id) {
+      if (isFav(id)) { removeFav(id); showToast('已取消收藏', 'info'); }
+      else { addFav(id); showToast('已收藏（角色下拉「最近收藏」可见）', 'success'); }
+      renderGrid();
+      if (state.current && state.current.id === id) {
+        $.dialogFav.textContent = isFav(id) ? '★ 已收藏' : '☆ 收藏';
+        $.dialogFav.classList.toggle('on', isFav(id));
+      }
+    }
+
+    function doImport() {
+      if (state.refreshing) return;
+      state.refreshing = true;
+      $.importBtn.disabled = true;
+      $.importBtn.textContent = '⏳ 导入中...';
+      showToast('正在扫描市场并导入（幂等）...', 'info');
+      triggerImport().then(function (d) {
+        if (d && d.ok) {
+          var r = d.report || {};
+          showToast('✅ 导入完成：新增 ' + r.experts.added + ' | 更新 ' + r.experts.updated + ' | 跳过 ' + r.experts.skipped, 'success');
+        } else {
+          showToast('❌ ' + ((d && d.error) || '导入失败'), 'error');
+        }
+        return loadAll();
+      }).catch(function (err) {
+        showToast('❌ 导入失败：' + (err && err.message), 'error');
+      }).finally(function () {
+        state.refreshing = false;
+        $.importBtn.disabled = false;
+        $.importBtn.textContent = '📥 导入市场';
+      });
+    }
+
+    // ══════════════════════════════════════════════
+    // Load
+    // ══════════════════════════════════════════════
+    function loadAll() {
+      $.navStatus.textContent = '加载中...';
+      Promise.all([loadExperts(), loadMe(), loadSummary()]).then(function (results) {
+        state.experts = results[0];
+        state.me = results[1];
+        state.summary = results[2];
+        var isAdmin = !!(state.me && state.me.role === 'admin');
+        $.importBtn.style.display = isAdmin ? '' : 'none';
+        renderSourceSelect();
+        renderStats();
+        renderGrid();
+        $.navStatus.textContent = '已加载 ' + state.experts.length + ' 位专家';
+      }).catch(function () {
+        $.navStatus.textContent = '加载失败';
+        showToast('无法连接服务器，请确认服务已启动', 'error');
+        $.grid.innerHTML = '<div class="exp-empty"><div class="exp-empty-icon">🔌</div><p>无法连接到服务器<br/><span style="font-size:12px;opacity:0.6;">请确认后端已启动 (node server.js)</span></p></div>';
+      });
+    }
+
+    // ══════════════════════════════════════════════
+    // Events
+    // ══════════════════════════════════════════════
+    function switchTab(tab) {
+      state.tab = tab;
+      var tabs = $.tabs.querySelectorAll('.exp-tab');
+      tabs.forEach(function (t) { t.classList.toggle('active', t.dataset.tab === tab); });
+      renderGrid();
+    }
+
+    function refresh() {
+      if (state.refreshing) return;
+      state.refreshing = true;
+      $.refreshBtn.classList.add('spinning');
+      $.refreshBtn.disabled = true;
+      loadAll();
+      setTimeout(function () {
+        state.refreshing = false;
+        $.refreshBtn.classList.remove('spinning');
+        $.refreshBtn.disabled = false;
+      }, 800);
+    }
+
+    cacheDom();
+
+    $.tabs.addEventListener('click', function (e) {
+      var tab = e.target.closest('.exp-tab');
+      if (tab && tab.dataset.tab) switchTab(tab.dataset.tab);
+    });
+    $.searchInput.addEventListener('input', function (e) {
+      state.searchQuery = e.target.value;
+      renderGrid();
+    });
+    $.sourceSelect.addEventListener('change', function (e) {
+      state.source = e.target.value;
+      renderGrid();
+    });
+    $.refreshBtn.addEventListener('click', refresh);
+    $.importBtn.addEventListener('click', doImport);
+
+    $.grid.addEventListener('click', function (e) {
+      var card = e.target.closest('.exp-card');
+      if (!card) return;
+      var id = card.dataset.id;
+      var actionEl = e.target.closest('[data-action]');
+      if (!actionEl) return;
+      var action = actionEl.dataset.action;
+      if (action === 'fav') toggleFav(id);
+      else if (action === 'detail') openDetail(id);
+      else if (action === 'setrole') {
+        var ex = state.experts.find(function (x) { return x.id === id; });
+        if (ex) setCurrentRole(ex);
+      }
+    });
+
+    $.dialogClose.addEventListener('click', closeDetail);
+    $.dialogOverlay.addEventListener('click', function (e) {
+      if (e.target === $.dialogOverlay) closeDetail();
+    });
+    $.dialogSetRole.addEventListener('click', function () {
+      if (state.current) setCurrentRole(state.current);
+    });
+    $.dialogFav.addEventListener('click', function () {
+      if (state.current) toggleFav(state.current.id);
+    });
+    $.dialogBody.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-action="quick"]');
+      if (!btn) return;
+      var prompt = btn.textContent.trim();
+      if (state.current) {
+        setRole(state.current.id);
+        addFav(state.current.id);
+        showToast('✅ 已切换为「' + state.current.name + '」，可回聊天粘贴该提问', 'success');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeDetail();
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f' && document.activeElement !== $.searchInput) {
+        e.preventDefault();
+        $.searchInput.focus();
+      }
+    });
+
+    // ══════════════════════════════════════════════
+    // Init
+    // ══════════════════════════════════════════════
+    loadAll();
+
+    // 与主应用主题同步（standalone-theme.js 已处理，这里兜底）
+    var parentTheme = localStorage.getItem('qcli-theme') || 'xuan';
+    document.documentElement.setAttribute('data-theme', parentTheme);
+  })();
+  </script>
+</body>
+</html>

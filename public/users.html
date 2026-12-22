@@ -1,0 +1,114 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE details.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>成员与权限 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <link rel="stylesheet" href="/css/users.css" />
+  <link rel="stylesheet" href="/css/standalone-page.css" />
+</head>
+<body class="sa-page">
+  <nav class="sa-nav">
+    <span class="sa-nav-title" data-i18n="nav.members">👥 成员与权限</span>
+    <span class="sa-nav-spacer"></span>
+    <a class="sa-nav-link" href="/connectors.html" data-i18n="nav.connectors">🔌 连接器</a>
+    <a class="sa-nav-link" href="/profile.html" data-i18n="nav.profile">🎭 人设</a>
+    <a class="sa-nav-back" href="/" onclick="event.preventDefault(); location.href='/';" data-i18n="nav.backToPanel">← 返回主面板</a>
+  </nav>
+
+  <div class="adm-layout">
+    <section class="adm-card">
+      <h2 class="adm-h2" data-i18n="pg.users.sec.members">成员与角色</h2>
+      <div id="whoami" class="adm-note" hidden></div>
+      <div id="rbac-mode-note" class="adm-note" data-i18n-html="pg.users.lbl.note1">角色权限（RBAC）在<b>所有模式下均已生效</b>：写操作需 admin/成员权限，访客只读。本机回环访问免登录且等同管理员；<code>AUTH_MODE=enterprise</code> 下本机也强制登录，并启用访客限时与读操作审计。</div>
+
+      <details class="adm-note" style="margin-bottom:14px;">
+        <summary style="cursor:pointer;font-weight:600;" data-i18n="pg.users.summary.title">📋 各角色到底能做什么（权限对照表）</summary>
+        <table class="adm-table" style="margin-top:10px;font-size:12px;">
+          <thead>
+            <tr><th style="text-align:left;" data-i18n="pg.users.col.capability">能力</th><th data-i18n="pg.users.col.boss">老板</th><th data-i18n="pg.users.col.member">成员</th><th data-i18n="pg.users.col.guestRo">访客(只读)</th><th data-i18n="pg.users.col.guestTime">访客(限时)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="pg.users.row.tables">多维表格 新建 / 编辑 / 删除</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+            <tr><td data-i18n="pg.users.row.docs">内容工作区 文档增删改</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+            <tr><td data-i18n="pg.users.row.collab">团队协作区 / 记忆库 / 圆桌 写</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+            <tr><td data-i18n="pg.users.row.exec">终端 / Agent / 工作流 执行</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+            <tr><td data-i18n="pg.users.row.meshSend">通讯（mesh）发消息</td><td>✔</td><td>✔</td><td>✘</td><td>✘</td></tr>
+            <tr><td data-i18n="pg.users.row.meshRecv">通讯（mesh）收消息</td><td>✔</td><td>✔</td><td>✔</td><td>✘</td></tr>
+            <tr><td data-i18n="pg.users.row.view">查看表格 / 文档 / 专家 / 模型列表</td><td>✔</td><td>✔</td><td>✔</td><td>✔</td></tr>
+            <tr><td data-i18n="pg.users.row.files">读文件 / 看本机绝对路径 / 下载附件</td><td>✔</td><td>✔</td><td>✔</td><td>✘</td></tr>
+            <tr><td data-i18n="pg.users.row.syscfg">系统设置 / CLI / 模型供应商 / 技能 / 专家 改</td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+            <tr><td data-i18n="pg.users.row.admin">成员管理 / 审计导出</td><td>✔</td><td>✘</td><td>✘</td><td>✘</td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:8px;color:var(--text-tertiary,#888);">
+          说明：<b data-i18n="pg.users.col.member">成员</b>拥有全部业务操作权（表格 / 文档 / 通讯 / 执行），只是不能改动系统级配置和管理账号。
+          <b data-i18n="pg.users.col.guestTime">访客(限时)</b>拿不到通讯频道密钥，也读不到本机文件。
+        </div>
+        <p style="margin-top:10px;color:var(--text-tertiary,#888);">
+          <b>部门领导（leader）</b>介于老板与成员之间：拥有成员全部业务权，外加<b>创建成员账号</b>与<b>审批公共改动</b>；
+          但不能改动系统级配置 / 审计导出 / 成员启停与删除，也无权把任何人提为管理员或部门领导（仅老板可授权）。
+        </p>
+      </details>
+
+      <form id="add-user-form" class="adm-toolbar" style="margin-bottom:18px;padding:14px;border:1px dashed var(--border-default,#d8d8e0);border-radius:10px;align-items:flex-end;">
+        <div style="display:flex;flex-direction:column;gap:4px;flex:1;">
+          <label style="font-size:12px;color:var(--text-secondary,#555);" data-i18n="form.username">用户名</label>
+          <input id="new-username" class="adm-input" type="text" placeholder="例如 zhangsan" required>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex:1;">
+          <label style="font-size:12px;color:var(--text-secondary,#555);" data-i18n="form.password">密码</label>
+          <input id="new-password" class="adm-input" type="password" placeholder="初始密码" required>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;width:150px;">
+          <label style="font-size:12px;color:var(--text-secondary,#555);" data-i18n="form.role">角色</label>
+          <select id="new-role" class="adm-select">
+            <option value="user" data-i18n="pg.users.col.member">成员</option>
+            <option value="viewer" data-i18n="pg.users.col.guestRo">访客(只读)</option>
+            <option value="leader" data-i18n="pg.users.opt.leader">部门领导</option>
+            <option value="admin" data-i18n="pg.users.opt.admin">管理员</option>
+            <option value="guest" data-i18n="pg.users.col.guestTime">访客(限时)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn" style="height:36px;" data-i18n="pg.users.btn.add">➕ 新增成员</button>
+      </form>
+
+      <div id="user-list" class="user-list"></div>
+    </section>
+
+    <section class="adm-card" id="entries-section">
+      <h2 class="adm-h2" data-i18n="pg.users.sec.entries">前端入口管理（全局生效）</h2>
+      <p class="adm-note" style="margin-top:0;" data-i18n="pg.users.lbl.entriesDesc">一键启用/关闭任意单页入口的前端显示（对所有成员全局生效）。关闭入口时，该入口对应的 AI 工具同步对助手不可见（进销存/知识库桥），可节省工具注入的 token。</p>
+      <div id="entries-list" class="entries-list"></div>
+    </section>
+
+    <section class="adm-card" id="audit-section">
+      <h2 class="adm-h2" data-i18n="pg.users.sec.audit">审计日志（谁看了/改了什么）</h2>
+      <div class="adm-toolbar">
+        <select id="audit-type" class="adm-select">
+          <option value="" data-i18n="pg.users.opt.allTypes">全部类型</option>
+          <option value="resource_read" data-i18n="pg.users.opt.readAccess">读访问</option>
+          <option value="config_change" data-i18n="pg.users.opt.configChange">配置变更</option>
+          <option value="auth" data-i18n="pg.users.opt.auth">登录/登出</option>
+          <option value="mcp_tool" data-i18n="pg.users.opt.mcpTool">MCP 工具</option>
+          <option value="agent_discuss" data-i18n="pg.users.opt.agentDiscuss">Agent 讨论</option>
+        </select>
+        <button id="audit-refresh" class="btn" data-i18n="common.refresh">刷新</button>
+        <a id="audit-export" class="btn-ghost" href="/api/admin/audit/export" data-i18n="pg.users.btn.exportCsv">导出 CSV</a>
+      </div>
+      <div id="audit-list" class="audit-list"></div>
+    </section>
+  </div>
+
+  <script src="/js/users.js"></script>
+  <script src="/components/auth-gate.js"></script>
+</body>
+</html>

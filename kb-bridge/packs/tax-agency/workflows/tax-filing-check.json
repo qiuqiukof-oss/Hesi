@@ -1,0 +1,12 @@
+{
+  "id": "tax-filing-check",
+  "label": "申报前检查清单",
+  "description": "征期前对客户申报数据的检查流程，含关键项核对与提交审批闸。",
+  "version": "1.0.0",
+  "tasks": [
+    { "task": "check_invoice", "label": "进项勾选核对", "action": "verify", "args": { "item": "专票已全部勾选认证" } },
+    { "task": "check_period", "label": "征期确认", "dependsOn": ["check_invoice"], "action": "verify", "args": { "item": "申报类型为月/季，征期未逾期" } },
+    { "task": "check_data", "label": "收入成本核对", "dependsOn": ["check_period"], "action": "verify", "args": { "item": "账表一致、无未开票收入遗漏" } },
+    { "task": "submit", "label": "提交申报", "dependsOn": ["check_data"], "approval": true, "action": "file", "note": "提交前须顾问二次确认，避免误报" }
+  ]
+}

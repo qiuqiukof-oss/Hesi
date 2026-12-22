@@ -1,0 +1,12 @@
+{
+  "id": "opening-check",
+  "label": "开店前检查清单",
+  "description": "门店每日开店前的标准检查流程，含食安与设备项，关键项须店长确认。",
+  "version": "0.1.0",
+  "tasks": [
+    { "task": "equip", "label": "设备巡检", "action": "verify", "args": { "item": "灶具/冷藏/点单/监控正常" } },
+    { "task": "stock", "label": "原物料盘点", "dependsOn": ["equip"], "action": "verify", "args": { "item": "按配方表补货至安全线" } },
+    { "task": "hygiene", "label": "卫生与食安", "dependsOn": ["stock"], "action": "verify", "args": { "item": "生熟区分、留样盒就位、员工健康证有效" } },
+    { "task": "open", "label": "正式营业", "dependsOn": ["hygiene"], "approval": true, "action": "open", "note": "店长确认无误后开市" }
+  ]
+}

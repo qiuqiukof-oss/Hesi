@@ -1,0 +1,11 @@
+{
+  "id": "tax-agency",
+  "name": "财税代账知识包",
+  "version": "1.0.0",
+  "scale": "all",
+  "industry": "财税代账",
+  "locale": "zh-CN",
+  "description": "面向代账公司 / 财税服务 MSP 的行业知识包：覆盖增值税、小规模与一般纳税人、申报征期、个税专项附加扣除、发票管理、汇算清缴、社保公积金、税收优惠等高频问答与话术。",
+  "license": { "mode": "commercial" },
+  "contentStats": { "docs": 6, "faqs": 20 }
+}

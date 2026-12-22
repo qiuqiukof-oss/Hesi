@@ -1,0 +1,230 @@
+/*
+ * Copyright (c) 2026 qiuqiukof-oss
+ * Licensed under the MIT License. See LICENSE for details.
+ */
+
+/* ============================================================
+   Standalone Page — Shared Design System
+   Used by: tables.html / users.html / connectors.html /
+            profile.html / workspace.html
+   Goal: 字体、按钮、输入框与主应用首页风格一致（基于 theme.css 令牌）。
+         设计语言：accent 主色 (#6366f1)、radius-md、spring 缓动、
+         焦点光晕、统一字体栈。
+   ============================================================ */
+
+/* ── 基础：字体 / 底色 / 文字（对齐主应用 body）── */
+body.sa-page {
+  font-family: var(--font-ui);
+  background: var(--bg-ground);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── 导航栏按钮 / 链接（之前无样式，此处对齐 .primary-btn / .sn-link）── */
+.sa-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: var(--radius-md, 6px);
+  background: var(--accent);
+  color: var(--text-on-accent, #fff);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12);
+  transition: background .15s var(--ease-out), transform .15s var(--ease-spring), box-shadow .15s var(--ease-out);
+}
+.sa-nav-btn:hover {
+  background: var(--accent-hover);
+  transform: scale(1.02);
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+.sa-nav-btn:active { transform: scale(.98); }
+.sa-nav-btn:disabled { opacity: .55; cursor: default; transform: none; box-shadow: none; }
+
+.sa-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm, 4px);
+  transition: background .12s;
+  cursor: pointer;
+}
+.sa-nav-link:hover { background: var(--bg-hover); }
+
+/* ── 统一按钮体系（覆盖各页自行定义的 .btn）── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 6px);
+  background: var(--accent);
+  color: var(--text-on-accent, #fff);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12);
+  transition: background .15s var(--ease-out), transform .15s var(--ease-spring), box-shadow .15s var(--ease-out), border-color .15s var(--ease-out);
+}
+.btn:hover {
+  background: var(--accent-hover);
+  transform: scale(1.02);
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+.btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .55; cursor: default; transform: none; box-shadow: none; }
+
+/* 次级：描边（背景面 + 默认边框） */
+.btn-secondary {
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+  box-shadow: none;
+}
+.btn-secondary:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  transform: scale(1.02);
+  box-shadow: none;
+}
+
+/* 幽灵：纯文字 accent（用于取消/关闭等） */
+.btn-ghost {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent;
+  box-shadow: none;
+}
+.btn-ghost:hover { background: var(--bg-hover); transform: none; box-shadow: none; }
+
+/* 小尺寸（自包含，可单独使用 class="btn-mini"） */
+.btn-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s var(--ease-out), transform .15s var(--ease-spring), border-color .15s var(--ease-out), color .15s var(--ease-out);
+}
+.btn-mini:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border-strong); transform: scale(1.02); }
+.btn-mini:active { transform: scale(.98); }
+.btn-mini.btn-secondary { background: var(--bg-surface); color: var(--text-secondary); border-color: var(--border-default); }
+
+/* 危险（红色描边 / 实心可选） */
+.btn-danger,
+.btn.danger {
+  background: transparent;
+  color: var(--danger, #ef4444);
+  border-color: color-mix(in srgb, var(--danger, #ef4444) 35%, transparent);
+  box-shadow: none;
+}
+.btn-danger:hover,
+.btn.danger:hover {
+  background: color-mix(in srgb, var(--danger, #ef4444) 12%, transparent);
+  color: var(--danger, #ef4444);
+  border-color: var(--danger, #ef4444);
+  transform: scale(1.02);
+  box-shadow: none;
+}
+
+/* 强调场景：AI 召唤按钮沿用 accent（覆盖 workspace.css 旧蓝色 .btn.ai） */
+.btn.ai {
+  background: var(--accent);
+  color: var(--text-on-accent, #fff);
+  border-color: var(--accent);
+  box-shadow: 0 1px 2px rgba(0,0,0,.12);
+}
+.btn.ai:hover { background: var(--accent-hover); border-color: var(--accent-hover); box-shadow: 0 3px 10px var(--accent-glow); }
+.btn.ai:disabled { opacity: .55; }
+
+/* ── 输入框 / 选择 / 文本域：全局统一（覆盖各页零散定义）──
+   注意：select 不强制 width:100%，避免撑破筛选行等 flex 布局；
+        宽度由页级类（如 .tbl-filter-row select）自行控制。 */
+.sa-page input:not([type="checkbox"]):not([type="radio"]),
+.sa-page textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 11px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md, 6px);
+  background: var(--bg-inset, var(--bg-surface));
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: border-color .15s var(--ease-out), box-shadow .15s var(--ease-out), background .15s var(--ease-out);
+}
+.sa-page select {
+  box-sizing: border-box;
+  padding: 8px 11px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md, 6px);
+  background: var(--bg-inset, var(--bg-surface));
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  transition: border-color .15s var(--ease-out), box-shadow .15s var(--ease-out), background .15s var(--ease-out);
+}
+.sa-page input::placeholder,
+.sa-page textarea::placeholder { color: var(--text-tertiary); }
+.sa-page input:focus,
+.sa-page select:focus,
+.sa-page textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+  background: var(--bg-surface);
+}
+.sa-page textarea { width: 100%; min-height: 96px; resize: vertical; }
+
+/* ── 卡片 / 列表项：统一圆角 + 轻投影（如未单独定义）── */
+.adm-card,
+.tbl-guide,
+.tbl-grid-wrap,
+.kanban-col,
+.ws-item,
+.conn-row,
+.user-row {
+  box-shadow: 0 1px 3px rgba(0,0,0,.06);
+}
+[data-theme="dark"] .adm-card,
+[data-theme="dark"] .tbl-guide,
+[data-theme="dark"] .tbl-grid-wrap,
+[data-theme="dark"] .kanban-col,
+[data-theme="dark"] .ws-item,
+[data-theme="dark"] .conn-row,
+[data-theme="dark"] .user-row {
+  box-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+
+/* ── 标题层级对齐主应用字重/色 ── */
+.adm-h2, .tbl-title, .ws-header, .sa-nav-title {
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}

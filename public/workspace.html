@@ -1,0 +1,49 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE details.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.workspace.title">协作空间 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <link rel="stylesheet" href="/css/workspace.css" />
+  <link rel="stylesheet" href="/css/standalone-page.css" />
+</head>
+<body class="sa-page">
+  <nav class="sa-nav">
+    <span class="sa-nav-title" data-i18n="nav.collabSpace">🤝 协作空间</span>
+    <span class="sa-nav-spacer"></span>
+    <a class="sa-nav-link" href="/mesh.html" data-i18n="nav.mesh">🛰️ Mesh 通讯</a>
+    <a class="sa-nav-link" href="/tables.html" data-i18n="nav.tables">📊 多维表格</a>
+    <a class="sa-nav-back" href="/" onclick="event.preventDefault(); location.href='/';" data-i18n="nav.backToPanel">← 返回主面板</a>
+  </nav>
+  <div class="ws-layout">
+    <aside class="ws-list-col">
+      <div class="sidebar-title">协作空间 <button id="ws-new" class="btn-mini" data-i18n="pg.workspace.new">+ 新建</button></div>
+      <div id="ws-list" class="ws-list"></div>
+      <div class="ws-hint">人-AI 同线程讨论，消息落盘「存档一处」。AI 通道为明文（内容会发给模型），请勿在此发送涉密信息。</div>
+    </aside>
+    <main class="ws-main">
+      <div id="ws-header" class="ws-header">请选择或新建一个协作空间</div>
+      <div id="ws-notice" class="ws-notice">
+        ⚠ <b>AI 通道为明文</b>：你点「召唤 AI」时，本线程消息会发送给大模型（本地或云端）。成员消息同理存于服务端，<b>非端到端加密</b>。涉密内容请使用顶部「Mesh 通讯」的端到端私聊。
+      </div>
+      <div id="ws-stream" class="ws-stream"></div>
+      <div class="ws-composer">
+        <input id="ws-input" class="ws-input" placeholder="输入消息…（Enter 发送）" disabled />
+        <button id="ws-ai" class="btn ai" disabled data-i18n="pg.workspace.callAi">🤖 召唤 AI</button>
+        <button id="ws-send" class="btn" disabled data-i18n="pg.workspace.send">发送</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/workspace.js"></script>
+  <script src="/components/auth-gate.js"></script>
+</body>
+</html>

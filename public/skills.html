@@ -1,0 +1,271 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE for details.
+-->
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.skills.title">技能库 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif);
+      background: var(--bg-ground, #0a0a0b);
+      color: var(--text-primary, #f5f5f7);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sk-header { text-align: center; padding: 28px 24px 14px; border-bottom: 1px solid var(--border-default, #38383a); }
+    .sk-header h1 { font-size: 24px; font-weight: 700; }
+    .sk-header p { font-size: 13px; color: var(--text-tertiary, #98989d); margin-top: 4px; }
+    .sk-header p b { color: var(--accent, #6366f1); }
+    .sk-header-note { font-size: 11px; color: var(--text-tertiary, #98989d); margin-top: 6px; opacity: .85; }
+
+    .sk-tabs { display: flex; gap: 6px; justify-content: center; padding: 14px 24px 0; }
+    .sk-tab { padding: 7px 18px; font-size: 13px; border-radius: 999px; border: 1px solid var(--border-default, #38383a); background: transparent; color: var(--text-secondary, #98989d); cursor: pointer; }
+    .sk-tab:hover { color: var(--text-primary, #f5f5f7); border-color: var(--accent, #6366f1); }
+    .sk-tab.active { background: var(--accent, #6366f1); color: #fff; border-color: transparent; }
+
+    .sk-toolbar { display: flex; gap: 8px; align-items: center; padding: 14px 24px; max-width: 1080px; margin: 0 auto; width: 100%; flex-wrap: wrap; }
+    .sk-btn { background: var(--bg-overlay, #1c1c1e); color: var(--text-secondary, #98989d); border: 1px solid var(--border-default, #38383a); border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+    .sk-btn:hover { color: var(--text-primary, #f5f5f7); border-color: var(--accent, #6366f1); }
+    .sk-btn:disabled { opacity: .5; cursor: wait; }
+    .sk-btn-primary { background: var(--accent, #6366f1); color: #fff; border-color: transparent; }
+    .sk-btn-primary:hover { opacity: .9; color: #fff; }
+    .sk-search { flex: 1; min-width: 180px; max-width: 300px; padding: 8px 12px; border: 1px solid var(--border-default, #38383a); border-radius: 8px; background: var(--bg-overlay, #1c1c1e); color: var(--text-primary, #f5f5f7); font-size: 13px; }
+    .sk-search:focus { outline: none; border-color: var(--accent, #6366f1); }
+    .sk-select { padding: 8px 10px; border: 1px solid var(--border-default, #38383a); border-radius: 8px; background: var(--bg-overlay, #1c1c1e); color: var(--text-primary, #f5f5f7); font-size: 13px; }
+    .sk-hint { margin-left: auto; font-size: 11px; color: var(--text-tertiary, #98989d); white-space: nowrap; }
+
+    .sk-scroll { flex: 1; overflow-y: auto; padding: 4px 24px 32px; }
+    .sk-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .sk-empty { text-align: center; color: var(--text-tertiary, #98989d); padding: 48px 0; font-size: 13px; }
+
+    .sk-card { background: var(--bg-surface, #161618); border: 1px solid var(--border-default, #38383a); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .sk-card.disabled { opacity: .55; }
+    .sk-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sk-card-name { font-size: 14px; font-weight: 600; color: var(--text-primary, #f5f5f7); word-break: break-all; }
+    .sk-badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-default, #38383a); color: var(--text-tertiary, #98989d); }
+    .sk-badge-on { background: rgba(52,199,89,.15); color: #34c759; border-color: rgba(52,199,89,.35); }
+    .sk-badge-off { background: rgba(255,159,10,.12); color: #ff9f0a; border-color: rgba(255,159,10,.35); }
+    .sk-badge-cat { background: rgba(99,102,241,.12); color: #818cf8; border-color: rgba(99,102,241,.3); }
+    .sk-badge-builtin { background: rgba(10,132,255,.12); color: #0a84ff; border-color: rgba(10,132,255,.35); }
+    .sk-card-id { font-size: 11px; color: var(--text-tertiary, #98989d); font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
+    .sk-card-desc { font-size: 12px; color: var(--text-secondary, #98989d); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
+    .sk-card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .sk-action { font-size: 12px; padding: 5px 12px; border-radius: 7px; border: 1px solid var(--border-default, #38383a); background: transparent; color: var(--text-secondary, #98989d); cursor: pointer; }
+    .sk-action:hover { color: var(--text-primary, #f5f5f7); border-color: var(--accent, #6366f1); }
+    .sk-action-on { color: #34c759; border-color: rgba(52,199,89,.35); }
+    .sk-action-on:hover { background: rgba(52,199,89,.12); }
+    .sk-action-danger { color: #f87171; border-color: rgba(220,38,38,.3); margin-left: auto; }
+    .sk-action-danger:hover { background: rgba(220,38,38,.15); }
+
+    .sk-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--bg-overlay, #1c1c1e); border: 1px solid var(--border-default, #38383a); color: var(--text-primary, #f5f5f7); padding: 10px 18px; border-radius: 10px; font-size: 13px; z-index: 999; box-shadow: 0 4px 20px rgba(0,0,0,.4); opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .sk-toast.show { opacity: 1; }
+    .sk-toast.err { border-color: rgba(220,38,38,.5); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="standalone-nav">
+    <a class="sn-link" href="/">← 返回控制台</a>
+    <span class="sn-sep">/</span>
+    <span class="sn-current">技能库</span>
+    <a class="sn-link" href="/workbuddy-hub.html">WorkBuddy 广场</a>
+    <a class="sn-link" href="/llm-providers.html">模型服务</a>
+  </div>
+
+  <div class="sk-header">
+    <h1 data-i18n="nav.skills">🛠 技能库</h1>
+    <p data-i18n-html="pg.skills.note">已摄入 <b id="sk-total">0</b> 个技能 · 启用 <b id="sk-on">0</b> 个</p>
+    <p class="sk-header-note" data-i18n-html="pg.skills.hint">💡 启用 ≠ 全量注入：AI 每次仅按当前问题检索 top-2 相关技能注入摘要，候选池多大都不撑上下文。往 <span style="color:var(--accent)">skills/builtin</span> 放 .md 后点「🔄 重新扫描」即可注册。</p>
+  </div>
+
+  <div class="sk-tabs">
+    <button class="sk-tab" data-src="builtin" data-i18n="pg.skills.tab.builtin">🧾 原生技能</button>
+    <button class="sk-tab active" data-src="all" data-i18n="pg.skills.tab.all">📦 全部技能</button>
+  </div>
+
+  <div class="sk-toolbar">
+    <button class="sk-btn sk-btn-primary" id="sk-ingest" title="重新扫描 skills/builtin、vendor/connectors 与 WorkBuddy 缓存中的 SKILL.md" data-i18n="pg.skills.btn.rescan">🔄 重新扫描</button>
+    <input class="sk-search" id="sk-search" type="search" placeholder="搜索技能名 / 描述 / ID…" />
+    <select class="sk-select" id="sk-cat"><option value="" data-i18n="pg.skills.opt.allCats">全部分类</option></select>
+    <span class="sk-hint" data-i18n="pg.skills.hint2">停用后不再注入 AI · 删除可随时「重新扫描」恢复</span>
+  </div>
+
+  <div class="sk-scroll">
+    <div class="sk-grid" id="sk-grid"><div class="sk-empty" data-i18n="pg.skills.empty.loading">加载中…</div></div>
+  </div>
+
+  <div class="sk-toast" id="sk-toast"></div>
+
+  <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    let SKILLS = [];
+    // tab：builtin（原生） | all（全部）；支持 ?src=builtin 直达原生
+    let SRC = new URLSearchParams(location.search).get('src') === 'builtin' ? 'builtin' : 'all';
+
+    function toast(msg, isErr) {
+      const el = $('sk-toast');
+      el.textContent = msg;
+      el.className = 'sk-toast show' + (isErr ? ' err' : '');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+
+    async function load() {
+      const grid = $('sk-grid');
+      try {
+        const r = await fetch('/api/skills');
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || '加载失败');
+        SKILLS = d.skills || [];
+        renderCats(d.categories || []);
+        render();
+      } catch (e) {
+        grid.innerHTML = '<div class="sk-empty">加载失败：' + esc(e.message) + '</div>';
+      }
+    }
+
+    function renderCats(cats) {
+      const sel = $('sk-cat');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">全部分类</option>' + cats.map((c) =>
+        '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+      if (cur && cats.includes(cur)) sel.value = cur;
+    }
+
+    function visible() {
+      const q = ($('sk-search').value || '').trim().toLowerCase();
+      const cat = $('sk-cat').value;
+      return SKILLS.filter((s) => {
+        if (SRC === 'builtin' && s.source !== 'builtin') return false;
+        if (cat && (s.category || '技能') !== cat) return false;
+        if (!q) return true;
+        return (s.name + ' ' + (s.description || '') + ' ' + (s.id || '')).toLowerCase().includes(q);
+      });
+    }
+
+    function render() {
+      const pool = (SRC === 'builtin') ? SKILLS.filter((s) => s.source === 'builtin') : SKILLS;
+      const on = pool.filter((s) => s.enabled !== false).length;
+      $('sk-total').textContent = pool.length;
+      $('sk-on').textContent = on;
+      const list = visible();
+      const grid = $('sk-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="sk-empty" data-i18n="pg.skills.empty.match">没有匹配的技能</div>';
+        return;
+      }
+      grid.innerHTML = list.map((s) => {
+        const enabled = s.enabled !== false;
+        const srcBadge = s.source === 'builtin'
+          ? '<span class="sk-badge sk-badge-builtin">内置</span>'
+          : '<span class="sk-badge">' + esc(s.source || '缓存') + '</span>';
+        const catBadge = s.category && s.category !== '技能'
+          ? '<span class="sk-badge sk-badge-cat">' + esc(s.category) + '</span>' : '';
+        const ver = s.version ? '<span class="sk-badge">v' + esc(s.version) + '</span>' : '';
+        const stateBadge = enabled
+          ? '<span class="sk-badge sk-badge-on">启用中</span>'
+          : '<span class="sk-badge sk-badge-off">已停用</span>';
+        return '<div class="sk-card' + (enabled ? '' : ' disabled') + '">' +
+          '<div class="sk-card-head">' +
+            '<span class="sk-card-name">' + esc(s.name || s.id) + '</span>' +
+            stateBadge + srcBadge + catBadge + ver +
+          '</div>' +
+          '<div class="sk-card-id">' + esc(s.id || '') + '</div>' +
+          '<div class="sk-card-desc">' + esc(s.description || '（无描述）') + '</div>' +
+          '<div class="sk-card-actions">' +
+            '<button class="sk-action ' + (enabled ? '' : 'sk-action-on') + '" data-act="toggle" data-id="' + esc(s.id) + '">' +
+              (enabled ? '⏸ 停用' : '▶ 激活') +
+            '</button>' +
+            '<button class="sk-action sk-action-danger" data-act="del" data-id="' + esc(s.id) + '" data-name="' + esc(s.name || s.id) + '" data-i18n="common.delete">🗑 删除</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    $('sk-search').addEventListener('input', render);
+    $('sk-cat').addEventListener('change', render);
+
+    // tab 切换（原生 / 全部）
+    document.querySelectorAll('.sk-tab').forEach((b) => {
+      b.addEventListener('click', () => {
+        SRC = b.dataset.src;
+        document.querySelectorAll('.sk-tab').forEach((x) => x.classList.toggle('active', x === b));
+        $('sk-search').value = '';
+        $('sk-cat').value = '';
+        render();
+      });
+      if (b.dataset.src === SRC) b.classList.add('active');
+    });
+
+    $('sk-ingest').addEventListener('click', async () => {
+      const btn = $('sk-ingest');
+      btn.disabled = true; btn.textContent = '扫描中…';
+      try {
+        const r = await fetch('/api/skills/ingest', { method: 'POST' });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) throw new Error(d.error || '扫描失败');
+        toast('重新扫描完成，共 ' + d.count + ' 个技能');
+        await load();
+      } catch (e) {
+        toast('扫描失败：' + (e.message || e), true);
+      } finally {
+        btn.disabled = false; btn.textContent = '🔄 重新扫描';
+      }
+    });
+
+    $('sk-grid').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.act === 'toggle') {
+        const s = SKILLS.find((x) => x.id === id);
+        const wantOn = !(s && s.enabled === false);
+        try {
+          const r = await fetch('/api/skills/' + encodeURIComponent(id) + '/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: wantOn }),
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) throw new Error(d.error || '操作失败');
+          toast(wantOn ? '已激活「' + (d.skill && d.skill.name || id) + '」' : '已停用「' + (d.skill && d.skill.name || id) + '」');
+          await load();
+        } catch (err) {
+          toast('操作失败：' + (err.message || err), true);
+        }
+      } else if (btn.dataset.act === 'del') {
+        if (!confirm('确定删除技能「' + btn.dataset.name + '」？\n\n删除后不再显示与注入；点「🔄 重新扫描」可恢复（仅对内置/缓存来源生效）。')) return;
+        try {
+          const r = await fetch('/api/skills/' + encodeURIComponent(id), { method: 'DELETE' });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.ok) throw new Error(d.error || '删除失败');
+          toast('已删除「' + btn.dataset.name + '」');
+          await load();
+        } catch (err) {
+          toast('删除失败：' + (err.message || err), true);
+        }
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>

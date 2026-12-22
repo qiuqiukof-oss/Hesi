@@ -1,0 +1,12 @@
+# 以下内容不随 npm 包分发：
+# - vendor/：第三方连接器与专家库，版权归各自所有者，需自行获取
+# - node/、tray/traybin/：便携运行时与原生二进制
+# - 证书与本地密钥
+vendor/
+node/
+tray/traybin/
+hesi-certs/*.pem
+hesi-certs/mkcert.exe
+.env
+.env.local
+.env.*.local

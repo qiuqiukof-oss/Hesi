@@ -1,0 +1,4 @@
+{
+  "//": "父包 package.json 声明了 \"type\": \"module\"（dist/ 是 ESM），但 Hesi 插件加载器用 require() 加载 handlers/*.js（CommonJS）。这里就近覆盖模块类型，否则整个插件在加载阶段就报 'module is not defined in ES module scope'。",
+  "type": "commonjs"
+}

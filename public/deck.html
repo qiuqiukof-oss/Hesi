@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.deck.title">幻灯片编辑器 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <link rel="stylesheet" href="/css/deck.css" />
+</head>
+<body>
+  <header class="deck-header">
+    <a class="back" href="/workspace" data-i18n="pg.deck.toWorkspace">← 工作区</a>
+    <input id="deck-title" class="deck-title" placeholder="演示标题" />
+    <button id="preview-btn" class="btn-ghost" data-i18n="common.preview">预览</button>
+    <button id="export-btn" class="btn-ghost" data-i18n="common.exportPptx">导出 PPTX</button>
+    <button id="save" data-i18n="common.save">保存</button>
+  </header>
+  <div class="deck-body">
+    <main class="deck-edit">
+      <button id="add-slide" class="btn" data-i18n="common.addSlide">＋ 添加幻灯片</button>
+      <div id="slides"></div>
+    </main>
+    <aside id="preview-pane" class="deck-preview-pane">
+      <div class="preview-hint">点击「预览」查看效果</div>
+    </aside>
+  </div>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="/js/deck.js"></script>
+  <script src="/components/auth-gate.js"></script>
+</body>
+</html>

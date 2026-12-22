@@ -1,0 +1,72 @@
+<!--
+  Copyright (c) 2026 qiuqiukof-oss
+  Licensed under the MIT License. See LICENSE details.
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="pg.tables.title">多维表格 — Hesi</title>
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/standalone-nav.css" />
+  <script src="/lib/standalone-theme.js"></script>
+  <script type="module" src="/i18n.js"></script>
+  <link rel="stylesheet" href="/css/tables.css" />
+  <link rel="stylesheet" href="/css/standalone-page.css" />
+</head>
+<body class="sa-page">
+  <nav class="sa-nav">
+    <span class="sa-nav-title" data-i18n="nav.tables">📊 多维表格</span>
+    <span class="sa-nav-spacer"></span>
+    <button id="btn-new-table" class="sa-nav-btn" data-i18n="pg.tables.btn.newTable">＋ 新建表格</button>
+    <a class="sa-nav-back" href="/" onclick="event.preventDefault(); location.href='/';" data-i18n="nav.backToPanel">← 返回主面板</a>
+  </nav>
+  <div class="tbl-layout">
+    <aside class="tbl-sidebar">
+      <div class="sidebar-title" data-i18n="pg.tables.sidebar.myTables">我的表格</div>
+      <div id="table-list" class="tbl-list"></div>
+      <details class="tbl-help">
+        <summary data-i18n="pg.tables.help.title">❓ 怎么用？（和传统表格不同）</summary>
+        <div class="tbl-help-body">
+          <p data-i18n-html="pg.tables.help.dbIntro">这不是 Excel 式纯网格，而是「数据库式」表格：<b>同一份数据可切换多种视图</b>。</p>
+          <p data-i18n-html="pg.tables.help.view1"><b>① 表格视图（默认）</b><br>加字段（text / number / singleSelect / date…）→ 加行 → 单元格直接改、失焦自动存。顶部搜索框为 BM25 中文语义搜索。</p>
+          <p data-i18n-html="pg.tables.help.view2"><b>② 看板视图（如 Trello）</b><br>⚠️ 前置：先加一个 <b>singleSelect 单选字段</b>（如「状态」：待办/进行中/完成）。<br>视图 tab 会自动出现「看板」。卡片按该字段分列，<b>拖拽卡片即改该字段值</b>（如把任务从「进行中」拖到「已完成」）。</p>
+          <p data-i18n-html="pg.tables.help.view3"><b>③ 日历视图</b><br>⚠️ 前置：先加一个 <b>date 日期字段</b>（如「截止日」）。<br>视图 tab 会自动出现「日历」。记录按日期落到月历格，用「‹ › 今天」翻月。</p>
+          <p class="sub" data-i18n-html="pg.tables.help.note">没加对应字段类型时，视图 tab 不会出现——这是正常的，先去「＋ 加字段」补字段即可。</p>
+        </div>
+      </details>
+    </aside>
+    <main id="tbl-main" class="tbl-main">
+      <div class="tbl-guide">
+        <h3 data-i18n-html="pg.tables.guide.start">📋 选择或新建一个表格开始</h3>
+        <p class="sub" data-i18n-html="pg.tables.guide.path">每个表格独立存储于 <code>data/tables/&lt;id&gt;.json</code>（路径从 <code>HESI_DATA_DIR</code> 读）。</p>
+        <h4 data-i18n="pg.tables.guide.fieldTypes">字段类型</h4>
+        <ul>
+          <li data-i18n-html="pg.tables.guide.ftext"><b>text / longText</b>：单行 / 多行文本</li>
+          <li data-i18n-html="pg.tables.guide.fnumber"><b>number</b>：整数 / 小数</li>
+          <li data-i18n-html="pg.tables.guide.fselect"><b>singleSelect / multiSelect</b>：下拉单选 / 多选（先填可选值）</li>
+          <li data-i18n-html="pg.tables.guide.fdate"><b>date</b>：YYYY-MM-DD</li>
+          <li data-i18n-html="pg.tables.guide.fcheckbox"><b>checkbox</b>：布尔</li>
+          <li data-i18n-html="pg.tables.guide.fattachment"><b>attachment</b>：附件链接（预留字段，当前 UI 未提供上传）</li>
+        </ul>
+        <h4 data-i18n="pg.tables.guide.actions">操作</h4>
+        <ul>
+          <li data-i18n-html="pg.tables.guide.atopNew">顶部 <b>＋ 新建表格</b> 按钮创建；左侧侧栏点击切换</li>
+          <li data-i18n-html="pg.tables.guide.aopenNew">打开后 <b>＋ 加字段</b> / <b>＋ 加一行</b>；单元格直接编辑，失焦自动保存</li>
+          <li data-i18n-html="pg.tables.guide.asearch">顶部搜索框：BM25 中文语义搜索（按记录内容）</li>
+          <li data-i18n-html="pg.tables.guide.aai">右侧 <b>AI 助手</b>：自然语言「加一条 任务=写周报 状态=进行中…」/「查询 服务器」</li>
+          <li data-i18n-html="pg.tables.guide.arealtime">右上角 <b>实时协作</b>：开启后本机多标签 / 多设备自动同步（WS 中继，last-write-wins）</li>
+        </ul>
+        <p class="sub" data-i18n-html="pg.tables.guide.aiNote">AI 助手需先在 <b>设置 → 模型服务</b> 配置 LLM provider；不配置时输入会提示「请配置 LLM」并附跳转链接。</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="/bundle.js"></script>
+  <script type="module" src="/lazy-chunks/lazy-bundle.js"></script>
+  <script src="/js/wsync.js"></script>
+  <script src="/js/tables.js"></script>
+  <script src="/components/auth-gate.js"></script>
+</body>
+</html>

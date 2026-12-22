@@ -1,0 +1,81 @@
+/* 管理页（成员/权限/连接器/人设）共用样式 */
+.adm-layout { padding: 20px; display: flex; flex-direction: column; gap: 20px; max-width: 960px; margin: 0 auto; }
+.adm-card { border: 1px solid var(--border-default, #e6e6ea); border-radius: 12px; padding: 18px 20px; background: var(--bg-surface, #fff); }
+.adm-h2 { font-size: 16px; font-weight: 600; color: var(--text-primary, #1a1a1f); margin: 0 0 12px; }
+.adm-note { font-size: 12.5px; line-height: 1.7; color: var(--text-secondary, #666); background: var(--bg-surface, #f6f7f9); border: 1px solid var(--border-default, #ececf0); border-radius: 9px; padding: 9px 12px; margin-bottom: 14px; }
+.adm-note code { background: var(--bg-surface, #ececf0); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+.adm-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.adm-status { font-size: 13px; color: var(--success, #1d9e75); }
+.adm-select, .adm-input, .adm-textarea {
+  padding: 8px 10px; border: 1px solid var(--border-default, #d8d8e0); border-radius: 8px;
+  background: var(--bg-surface, #fff); color: var(--text-primary, #1a1a1f); font-size: 13px;
+}
+.adm-textarea { width: 100%; min-height: 96px; resize: vertical; font-family: inherit; }
+.adm-empty { font-size: 13px; color: var(--text-tertiary, #999); padding: 14px 4px; }
+
+/* 角色权限对照表（成员与权限页 · 折叠展示） */
+.adm-table { width: 100%; border-collapse: collapse; }
+.adm-table th, .adm-table td {
+  border-bottom: 1px solid var(--border-default, #ececf0);
+  padding: 6px 8px; text-align: center; white-space: nowrap;
+}
+.adm-table th { color: var(--text-primary, #1a1a1f); font-weight: 600; }
+.adm-table td:first-child, .adm-table th:first-child { text-align: left; white-space: normal; }
+.adm-table tbody tr:last-child td { border-bottom: none; }
+/* 按钮基础样式见公共 standalone-page.css（与首页一致）。
+   此处仅保留管理页专属补充：迷你危险、幽灵链接。 */
+.btn-mini.danger { border-color: var(--danger, #e24b4a); color: var(--danger, #e24b4a); }
+.btn-ghost { padding: 7px 12px; border: 1px solid var(--border-default, #d8d8e0); border-radius: 8px; color: var(--text-secondary, #555); text-decoration: none; font-size: 13px; }
+.flash { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--text-primary, #1a1a1f); color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; z-index: 999; }
+
+/* 成员列表 */
+.user-list { display: flex; flex-direction: column; gap: 8px; }
+.user-row { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border: 1px solid var(--border-default, #e6e6ea); border-radius: 9px; }
+.user-name { flex: 1; font-size: 13.5px; color: var(--text-primary, #1a1a1f); display: flex; align-items: center; gap: 8px; }
+.user-badge { font-size: 11px; padding: 1px 7px; border-radius: 999px; }
+.user-badge.off { background: #fbe9e9; color: var(--danger, #c0392b); }
+.user-role { width: 160px; }
+.user-vis { margin-left: 2px; } /* 单页入口显示开关（admin） */
+.user-actions { display: flex; gap: 6px; }
+
+/* 前端入口管理（全局 per-entry 开关） */
+.entries-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.entry-row { padding: 8px 10px; border: 1px solid var(--border-default, #e6e6ea); border-radius: 8px; font-size: 13px; color: var(--text-primary, #1a1a1f); }
+.entries-ai-hint { font-size: 11px; color: var(--text-tertiary, #888); background: rgba(99, 102, 241, 0.08); padding: 1px 6px; border-radius: 999px; }
+
+/* 审计 */
+.audit-list { display: flex; flex-direction: column; gap: 4px; max-height: 420px; overflow-y: auto; }
+.audit-row { display: grid; grid-template-columns: 120px 110px 90px 1fr 150px; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--border-default, #f0f0f3); font-size: 12px; align-items: center; }
+.audit-type { font-weight: 600; color: var(--info, #2563eb); }
+.audit-action { color: var(--text-secondary, #555); }
+.audit-user { color: var(--text-tertiary, #888); }
+.audit-detail { color: var(--text-primary, #1a1a1f); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.audit-time { color: var(--text-tertiary, #aaa); text-align: right; }
+
+/* 连接器 */
+.conn-list { display: flex; flex-direction: column; gap: 6px; }
+.conn-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border-default, #e6e6ea); border-radius: 9px; }
+.conn-name { flex: 1; font-size: 13.5px; color: var(--text-primary, #1a1a1f); }
+.conn-meta { font-size: 12px; color: var(--text-tertiary, #999); }
+
+/* 人设 */
+.prof-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.prof-label { font-size: 13px; font-weight: 600; color: var(--text-primary, #1a1a1f); }
+.prof-counter { font-size: 12px; color: var(--text-tertiary, #999); text-align: right; }
+
+/* 待审批（锁② 老板侧）列表项与徽章 —— 复用 adm-* 设计语言，与成员/连接器页统一 */
+.apr-item { border: 1px solid var(--border-default, #e6e6ea); border-radius: 9px; padding: 12px 14px; margin-bottom: 10px; }
+.apr-item.resolved { opacity: .85; }
+.apr-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.apr-summary { font-size: 14px; font-weight: 600; color: var(--text-primary, #1a1a1f); }
+.apr-meta { font-size: 12px; color: var(--text-tertiary, #999); margin-top: 6px; line-height: 1.6; }
+.apr-actions { margin-top: 10px; display: flex; gap: 8px; }
+.apr-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent, #6366f1); color: #fff; font-size: 11px; font-weight: 700; }
+.apr-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--accent-glow, #e8f0ff); color: var(--accent, #6366f1); }
+.apr-decision { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+.apr-decision.approve { background: #e6f7ed; color: #1a8a4f; }
+.apr-decision.reject { background: #fdeaea; color: #c0392b; }
+
+/* 成员状态徽标（离职/在线等通用） */
+.user-badge.ok { background: #e6f7ed; color: #1a8a4f; }
+.user-badge.off { background: #fbe9e9; color: var(--danger, #c0392b); }
