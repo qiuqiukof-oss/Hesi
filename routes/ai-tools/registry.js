@@ -110,7 +110,7 @@ class ToolRegistry {
    * @param {object} [tierCfg] - 权限档位配置（lib/permission-tier.resolveTier 产物），透传给工具 handler
    * @param {string} [userId] - 当前登录账号 id，透传给工具 handler
    * @param {string} [baseDir] - AI 文件工具作用域根（data/user-workspaces/<uid>/ 或全局），透传给工具 handler
-   * @param {object} [llmCtx] - 2026-08-14（复刻 F 版视觉完善）：request-scoped LLM 上下文
+   * @param {object} [llmCtx] - 2026-08-14（复刻 另一版本线视觉完善）：request-scoped LLM 上下文
    *   { provider, apiKey, model, baseUrl }，透传给工具 handler（视觉识别/特征生成复用同会话模型）
    * @returns {Promise<string>}
    */

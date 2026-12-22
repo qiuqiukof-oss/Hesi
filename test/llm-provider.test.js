@@ -249,9 +249,9 @@ test('M1: 未指定 provider 但只有 ANTHROPIC key → 选 anthropic（与旧�
   assert.strictEqual(r.apiKey, 'sk-ant');
 });
 
-// ── 回归：本地 provider 用户配置优先于裸默认（球总实测 bug，2026-08-04）──
+// ── 回归：本地 provider 用户配置优先于裸默认（维护者实测 bug，2026-08-04）──
 test('health: 无云端 key 时优先选「用户配置过的本地 provider」（非裸 ollama）', () => {
-  // 模拟球总场景：仅配置 lmstudio（source=file）
+  // 模拟维护者场景：仅配置 lmstudio（source=file）
   providerConfig.setConfig('lmstudio', { apiKey: 'sk-lm-x', baseUrl: 'http://127.0.0.1:1234', model: 'qwen3.6-test' });
   const r = resolveWithFallback();
   assert.strictEqual(r.providerId, 'lmstudio');
@@ -263,7 +263,7 @@ test('health: 无云端 key 时优先选「用户配置过的本地 provider」�
   assert.strictEqual(c.model, 'qwen3.6-test');
 });
 
-// ── 回归：本地 provider 默认 baseUrl 不含 /v1（球总要求）+ buildApiUrl 自动补全 ──
+// ── 回归：本地 provider 默认 baseUrl 不含 /v1（维护者要求）+ buildApiUrl 自动补全 ──
 test('registry: lmstudio 默认 baseUrl 不含 /v1（服务根地址）', () => {
   const lm = getProvider('lmstudio');
   assert.strictEqual(lm.defaultBaseUrl, 'http://localhost:1234');

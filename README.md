@@ -14,6 +14,7 @@
   <a href="https://qiuqiukof-oss.github.io/Hesi/">▶ 在线体验圆桌 Demo（无需安装）</a> ·
   <a href="#-30-秒快速体验">🚀 30 秒上手</a> ·
   <a href="./CHANGELOG.md">更新日志</a> ·
+  <a href="./CHANGELOG-ARCHIVE.md">历史归档</a> ·
   <a href="./README_en.md">English</a>
 </p>
 

@@ -14,8 +14,8 @@ REM  Run from an ADMIN command prompt.
 REM ============================================================
 
 set "NSSM=C:\nssm\nssm.exe"
-set "ENT_ROOT=H:\Hesi-main"
-set "PERS_ROOT=H:\Hesi-Q-0.8.1"
+set "ENT_ROOT=D:\Hesi"
+set "PERS_ROOT=D:\Hesi-personal"
 set "ENT_SVC=HesiEnterprise"
 set "PERS_SVC=HesiQ081"
 set "KB_SVC=HesiKbBridge"

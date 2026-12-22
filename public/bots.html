@@ -214,7 +214,7 @@
           '<div class="bt-card-actions">' + actions + '</div></div>';
       }).join('');
       // 直接渲染到 .bt-grid（grid 3 列在它上面）；不能包内层 div——
-      // 内层无 grid 样式会导致卡片被块级包裹、竖排（球总反馈的布局 bug）
+      // 内层无 grid 样式会导致卡片被块级包裹、竖排（维护者反馈的布局 bug）
       render(html);
     }
 

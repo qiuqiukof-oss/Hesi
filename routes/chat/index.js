@@ -842,12 +842,12 @@ ${fp}
 - 若收到视频但当前模型无法直接分析，请基于用户的文字描述回答，**不要编造你未看到的内容**。
 - 若附件内容显示“已过期或不存在”，说明文件已被清理，请礼貌请用户重新发送。`;
 
-    // ── 自我演进工程准则（球总硬指标）──
+    // ── 自我演进工程准则（维护者硬指标）──
     // 注：该段原先硬编码在此；现改为「个性化」体系的一部分，由
     // composePersonalization() 在下方统一拼装（用户自定义指令覆盖 / 回退默认）。
     // 此处不再写死，避免与个性化入口重复。
 
-    // ── 验证优先 / 工具优先（球总提议，2026-07-28 注入）：让 AI 先核实工程现状再判断 ──
+    // ── 验证优先 / 工具优先（维护者提议，2026-07-28 注入）：让 AI 先核实工程现状再判断 ──
     // 置于静态前缀（category/记忆块之前），利于 OpenAI 前缀缓存命中；Anthropic 侧
     // 经 stream-anthropic.js:473 的 system 块收集，首块即本段，已验证不会被吞。
     SELF_AWARE_PROMPT += `
@@ -1077,7 +1077,7 @@ ${fp}
     // 状态栏仪表盘：记录当前对话使用的 provider + model（基础信息，与限流开关无关）
     quotaState.setActiveProvider(provider, resolvedModel || model || '');
 
-    // 2026-08-14（复刻 F 版视觉档案完善）：request-scoped LLM 上下文透传。
+    // 2026-08-14（复刻 另一版本线视觉档案完善）：request-scoped LLM 上下文透传。
     // 把「当前会话 provider/apiKey/model/baseUrl」挂到 req，随 req 贯穿到流式工具调用点，
     // 使 inventory_identify_product / inventory_generate_features 等视觉工具复用同会话模型
     // （能力探测式：实际调用一次，模型支持看图就出结果，不支持则明确报错）。

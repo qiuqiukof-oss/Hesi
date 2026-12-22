@@ -123,7 +123,7 @@ function _approvalGate(req, action, summary, opts = {}) {
   if (sensitive || (opts.amountCents && opts.amountCents >= threshold && threshold > 0)) {
     try {
       const approval = bridge.withOwnerApproval({ req, type: `inventory:${action}`, summary, action, params: opts.params });
-      // 企业版 approvals 返回 { approvalId }，F 版返回 { id }——兼容两种结构
+      // 企业版 approvals 返回 { approvalId }，另一版本线返回 { id }——兼容两种结构
       const approvalId = (approval && (approval.approvalId || approval.id)) || null;
       if (approvalId) return { pending: true, approvalId, summary };
     } catch (e) {

@@ -1,7 +1,7 @@
 # Hesi 自动重启方案（NSSM 服务方式）
 
 > 目标：Hesi 主服务（4264）与知识库桥（8900）注册为 Windows 服务，**开机自启 + 崩溃自动拉起**，无需人工干预。
-> 适用：企业版（H:\Hesi-main，v0.9.6+）与个人版（H:\Hesi-Q-0.8.1，v0.8.1）各自独立注册。
+> 适用：企业版（D:\Hesi，v0.9.6+）与个人版（D:\Hesi-personal，v0.8.1）各自独立注册。
 > NSSM = Non-Sucking Service Manager（https://nssm.cc），把任意命令行程序托管为 Windows 服务。
 
 ---
@@ -21,9 +21,9 @@
 ### 2. 确认各版本启动方式（本机实测）
 | 版本 | 根目录 | Node | 启动 | 端口 | 环境 |
 |------|--------|------|------|------|------|
-| 企业版 | `H:\Hesi-main` | `node\node.exe` | `node server.js` | 4264（https） | `.env`：HOST=0.0.0.0 / AUTH_MODE=enterprise / HTTPS 证书 |
-| 个人版 | `H:\Hesi-Q-0.8.1` | `node\node.exe` | `node server.js` | 4264 | 默认回环，无 .env |
-| 知识库桥（企业版可选） | `H:\Hesi-main\kb-bridge` | `..\node\node.exe` | `node bin\kb-server.js` | 8900 | — |
+| 企业版 | `D:\Hesi` | `node\node.exe` | `node server.js` | 4264（https） | `.env`：HOST=0.0.0.0 / AUTH_MODE=enterprise / HTTPS 证书 |
+| 个人版 | `D:\Hesi-personal` | `node\node.exe` | `node server.js` | 4264 | 默认回环，无 .env |
+| 知识库桥（企业版可选） | `D:\Hesi\kb-bridge` | `..\node\node.exe` | `node bin\kb-server.js` | 8900 | — |
 
 ## 三、注册服务（企业版）
 
@@ -31,7 +31,7 @@
 
 ```powershell
 $nssm = "C:\nssm\nssm.exe"
-$root = "H:\Hesi-main"
+$root = "D:\Hesi"
 
 # 1) 主服务（4264）
 & $nssm install HesiEnterprise "$root\node\node.exe" "$root\server.js"
@@ -63,7 +63,7 @@ $root = "H:\Hesi-main"
 
 ```powershell
 $nssm = "C:\nssm\nssm.exe"
-$root = "H:\Hesi-Q-0.8.1"
+$root = "D:\Hesi-personal"
 
 & $nssm install HesiQ081 "$root\node\node.exe" "$root\server.js"
 & $nssm set HesiQ081 AppDirectory "$root"

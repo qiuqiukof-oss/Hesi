@@ -11,6 +11,9 @@ use `vMAJOR.MINOR.PATCH-<tag>`.
 > - **发版前自检**：`npm run check:version`（= `node scripts/check-version.mjs`）会校验 ① package.json 与 CHANGELOG 顶部一致 ② tag 是否存在，不一致直接报错拦下。
 > - 三者任一对不上都会被 `check:version` 拦住，避免再次出现 `0.8.2-fix` vs `0.8.3-fix` 这类漂移。
 
+> **完整历史发布记录**：`v0.1.0-optimized` → `v0.10.0` 共 96 个版本的逐条发布说明（含未在本文件展开的历史补丁版）见
+> [`CHANGELOG-ARCHIVE.md`](./CHANGELOG-ARCHIVE.md)。本文件保留当前版本与精选里程碑。
+
 ---
 
 ## [v0.10.1] — 2026-12-22
@@ -50,11 +53,46 @@ use `vMAJOR.MINOR.PATCH-<tag>`.
 ### 🐛 修复
 
 - **版本纪律**：`package.json` 停在 0.9.11 而 CHANGELOG 顶部仍是 v0.9.10（0.9.11 发版漏写条目），`npm run check:version` 在 main 上本就是红的——本次统一到 v0.10.0 并补条目。
-- **license 元数据对齐**：`package.json` 的 `license` 由 `MIT` 改为 `Elastic-2.0`（与仓库 `LICENSE` 文件一致），`repository` / `bugs` / `homepage` 指向 `Hesi-C`。
+- **license 元数据对齐（历史）**：当时将 `package.json` 的 `license` 与仓库 `LICENSE` 统一为 Elastic-2.0；本次开源整理已全部改为 [MIT](./LICENSE)。
 
 ### ⚠️ 已知
 
 - 技能库 catalog 是缓存：往 `skills/builtin/` 新增目录后需点技能库「🔄 重新扫描」（`POST /api/skills/ingest`）才进 AI 检索池。本次已对 `cloud-commander` 执行过一次；registry 的 mtime 漂移自动重建尚未实现。
+
+## [v0.9.12] — 2026-08-28
+
+> 玻璃拟态视觉风格 + 主题编辑器。
+
+### ✨ 新功能
+
+- **玻璃拟态视觉风格**：新增 `[data-style="glass"]` 作用域（Glassmorphism 光源光斑 + 噪点纹理 + 香槟金强调色）；全局 DOM 自动 glass 化（侧栏 / 右面板 / 弹窗 / 气泡 / 输入框 / 终端区 / 抽屉面板）；视觉风格切换集成到主题选择器，6 套配色 × 2 种风格可自由组合。
+- **主题编辑器**：6 组颜色选择器（背景 / 文字 / 强调色 / 边框 / 终端 / 语义色）+ 实时预览卡片与消息气泡，自定义主题保存到 `localStorage`。
+- **导入 / 导出**：当前主题可导出为 JSON 文件，导入 JSON 注册为新主题。
+- 主要文件：`theme-editor.js` / `theme-editor.css`（新增）、`theme-registry.js`、`theme-switcher.js`、`theme-selector.js`。
+
+## [v0.9.11] — 2026-08-27
+
+> Hesigit 结构化日志与任务回放黑匣子。
+
+### ✨ 新增 Hesigit
+
+- **四路埋点**：`terminal` / `tool.call` / `agent.turn` / 全局错误，JSONL 追加写入 `data/hesigit/`，零原生依赖；埋点均以 `try/catch` 包裹，采集失败不影响宿主运行。
+- **组织层**：Issue / Label / Milestone / Lesson（GitHub 模式本地化）+ Lesson 失败案例库 + Jaccard 相似失败推荐（UI 手动触发，不注入 prompt）；旧 `.workbuddy/memory/*.md` 可一次性幂等导入为 Lesson。
+- **保留策略**：热数据 10 天 JSONL + 超期 gzip 冷归档 + Lessons / Issues 永久保留，透明读写归档。
+- **安全与性能**：敏感字段脱敏（apikey 等）+ 大文本 side-file offload。
+- **`/hesigit` 回放页**：三栏紧凑布局（任务列表 / 时间轴播放器 / 详情抽屉），Mermaid 模板风格导航；时间戳按浏览器本地时区显示；未授权访问显式展示 401/403/5xx 错误横幅。
+- **开关**：`HESIGIT_ENABLED=0` 关闭采集；`HESIGIT_KEEP_DAYS`（默认 10 天）/ `HESIGIT_KEEP_MAX`（默认 3000 条）；`HESIGIT_AUTO_PRUNE=0` 关闭自动归档。
+
+### 🐛 附带修复
+
+- `routes/shared-cli.js`：`isAdmin` 判断增加 `req.user` 空值保护，未登录请求不再 500。
+
+## [v0.9.10-fix] — 2026-08-25
+
+> 防御性修复「邀请 AI 协作」。
+
+- **根因**：`routes/shared-cli.js` 的 isAdmin 判断直接读取 `req.user.role`，未登录请求 `req.user` 为 `undefined` 时抛 `TypeError` → 500。
+- **修复**：改为 `!!(req.user && req.user.role === 'admin')` 短路保护；已登录用户无感知，未登录请求不再 500。
 
 ## [v0.9.10] — 2026-08-25
 
@@ -199,7 +237,7 @@ use `vMAJOR.MINOR.PATCH-<tag>`.
 - keywords 触发词纳入 BM25 索引（中文检索命中率提升）；registry.search 修复无 category 未解包 bug。
 - 首个场景包 **purchase-assistant**：低库存 → 查商品 → 建议量 max(minStock-现存,0) → 采购单草稿 → bot 确认 → 人工过账全流程 SOP + 金额「分」契约 + 只建草稿绝不过账红线。
 
-### 📦 进销存 4 缺陷修复移植（自 F 版实测，d0f8280）
+### 📦 进销存 4 缺陷修复移植（自另一版本线实测，d0f8280）
 - 调拨入仓均价改移动加权 blend（不覆盖目标仓原有成本）；负盘点流水 qty/unitCost 改正数（方向=out）；红冲 Math.abs(qty) 反向完整回滚；AI 建单 unitPriceCents 直接传「分」不再 ×100。
 - 新增 `scripts/inv_audit.mjs`（3 场景 8 断言）+ `skills/builtin/inventory-ops.md`（金额分契约 + AI 安全红线 SOP）。
 - **低库存误报根因修复**（97f2503/ac2ebc4）：minStock=0 无货商品漏报 → `qty <= (p.minStock || 0)`；无商品数据如实报告（三态区分），封堵 AI 编造「库存充足」。
@@ -392,46 +430,17 @@ use `vMAJOR.MINOR.PATCH-<tag>`.
 - **P1-9 stack**：栈回溯/错误信息脱敏，避免泄露内部路径。
 
 ### 特性（Features）
-- **feat(ai)**: AI 自动发现并可调用 Hesi 一方功能（多维表格 / 内容工作区 / Agnes / Mesh），无需硬编码接线。
+- **feat(ai)**: AI 自动发现并可调用 Hesi 一方功能（多维表格 / 内容工作区 / Agnes / Mesh），无需硬编码接线，LLM 通过工具清单动态调用。
 - **feat(tables)**: 多维表格 WS 实时广播——多人协作编辑即时同步（Phase 1A）。
 - **feat(tables)**: 列排序 / 单字段筛选 / 多选批量操作（Phase 1B）。
+- **feat(tables)**: AI Agent 扩展建表 / 改字段，带强制人工审批闸（Phase 1C）——操作描述由后端 `describeSchemaAction` 动态生成。
 - **feat(tables)**: 附件字段上传 UI（Phase 1D）。
-- **feat(tables)**: AI Agent 扩展建表 / 改字段，带强制人工审批闸（Phase 1C）。
 - **feat(workspace)**: 内容工作区实时列表同步 + 版本历史回滚 + 搜索分页（Phase 3A/3B/3C）。
 - **feat(mesh)**: channelKey 持久化 + keyId 版本化——重启后历史消息可解密（Phase 2A）。
 - **feat(mesh)**: 心跳 pong 响应（Phase 2B）。
-- **feat(doc)**: Obsidian 式文档编辑器——块式 Markdown 核心 + WYSIWYG 所见即所得 + 点击空白续写。
+- **feat(doc)**: Obsidian 式文档编辑器——块式 Markdown 编辑器核心 `doc-blocks.js`（parse/serialize 无损互逆、逐块渲染、变更块局部重绘）+ WYSIWYG 接线（点击块内联编辑、Ctrl+Enter 保存、Esc 还原、点击空白续写、Ctrl+Shift+M / `?mode=source` 切换源码模式）+ 任务列表 checkbox（`- [ ]` / `- [x]`）。
 
 ### 修复（Fixes）
-- **fix(mesh)**: 单测适配 channelKey key 环新结构（Phase 2A 回归修复）。
-- **fix(memory)**: 会话历史保留附件元数据——`normalizeMessage` 透传 `attachments`。
-
-## [v0.8.5] — 2026-08-06
-
-### 安全（Security Hardening）
-- **P0-1 鉴权补挂**：补齐鉴权缺口（审计批次必修项）。
-- **P0-2 MCP 策略**：MCP 工具调用策略收紧（审计批次必修项）。
-- **P0-3 XSS**：前端渲染 XSS 面收敛（审计批次必修项）。
-- **P0-4 SSRF**：SSRF 防护面收敛（审计批次必修项）。
-- **P0-5 SVG**：SVG 上传/渲染风险收敛（审计批次必修项）。
-- **P0-6 CSP 收紧**：CDN 白名单 7→1，mermaid 图表本地化（去除外部 CDN 依赖）。
-- **P1-4 TTL**：临时数据 TTL 失效策略（审计批次）。
-- **P1-5 重启计数**：进程重启计数护栏（审计批次）。
-- **P1-6 preset 环**：preset 循环引用防护（审计批次）。
-- **P1-9 stack**：堆栈/错误信息脱敏（审计批次）。
-
-### 新增
-- **feat(ai)**: AI 自动发现并可调用 Hesi 一方功能（多维表格 / 内容工作区 / Agnes / Mesh）——无需硬编码接线，LLM 通过工具清单动态调用。
-- **feat(tables)**: 多维表格 WS 实时广播（Phase 1A）——多端编辑即时同步。
-- **feat(tables)**: 列排序 / 单字段筛选 / 多选批量（Phase 1B）。
-- **feat(tables)**: AI Agent 扩展建表 / 改字段（Phase 1C）——带强制审批闸，操作描述由后端 `describeSchemaAction` 动态生成。
-- **feat(tables)**: 附件字段上传 UI（Phase 1D）。
-- **feat(workspace)**: 实时列表同步 + 版本历史回滚 + 搜索分页（Phase 3A/3B/3C）。
-- **feat(doc)**: **Obsidian 式所见即所得编辑器**——块式 Markdown 编辑器核心 `doc-blocks.js`（parse/serialize 无损互逆、逐块渲染、变更块局部重绘）+ WYSIWYG 接线（点击块内联编辑、Ctrl+Enter 保存、Esc 还原、点击空白续写、Ctrl+Shift+M / `?mode=source` 切换源码模式）+ 任务列表 checkbox（`- [ ]` / `- [x]`）。
-
-### 修复
-- **fix(mesh)**: channelKey 持久化 + keyId 版本化（Phase 2A）——重启后历史消息可解密。
-- **fix(mesh)**: 心跳 pong 响应（Phase 2B）。
 - **fix(mesh)**: 单测适配 channelKey key 环新结构（Phase 2A 回归修复）。
 - **fix(memory)**: 会话历史保留附件元数据——`normalizeMessage` 透传 `attachments`。
 - **fix(doc)**: 点击空白处可开始输入（新文档 / 文末继续写）。
@@ -845,6 +854,6 @@ frontend governance — done without bloating monolithic files or introducing re
 
 ## Previous releases
 
-Earlier tagged releases (`v1.0.0`, `v1.1.0`) are tracked on the
-[GitHub Releases page](https://github.com/qiuqiukof-oss/Hesi/releases). This
-`CHANGELOG.md` starts from the optimization drop above.
+- **完整历史归档**：[`CHANGELOG-ARCHIVE.md`](./CHANGELOG-ARCHIVE.md) — `v0.1.0-optimized` → `v0.10.0` 全部 96 个版本的逐条发布说明（含本文件未展开的历史补丁版）。
+- 本文件按版本倒序记录 v0.10.x 及之后版本与精选里程碑。
+- 旧发布通道中的历史说明已并入上述归档；本仓库不携带旧 tag 历史，[GitHub Releases](https://github.com/qiuqiukof-oss/Hesi/releases) 仅用于后续新版本。

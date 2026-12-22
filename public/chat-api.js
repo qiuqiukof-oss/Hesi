@@ -245,7 +245,7 @@ export const ChatAPI = {
                   });
                   // Fix #3: 协作流（planMode）下 error 是业务级事件（如"未配置 API Key"），
                   // 不应 cancel reader + return —— 后续 plan_error / plan_done 必须继续到达前端，
-                  // 否则执行卡片永远卡在"执行中"（球总实测"停不下来"根因）。
+                  // 否则执行卡片永远卡在"执行中"（维护者实测"停不下来"根因）。
                   if (keepStreamOnError) return;
                   // Error is final — stop reading stream to prevent double-fire with onDone
                   reader.cancel().catch(() => {});

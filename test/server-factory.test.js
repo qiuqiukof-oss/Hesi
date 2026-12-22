@@ -111,14 +111,14 @@ test('HTTP 引导端口：301 跳转 https 同源同路径（路径保持）', a
   const port = srv.address().port;
   try {
     const res = await new Promise((resolve, reject) => {
-      http.get({ host: '127.0.0.1', port, path: '/login.html', headers: { Host: '192.168.2.2:80' } }, (r) => {
+      http.get({ host: '127.0.0.1', port, path: '/login.html', headers: { Host: '192.168.1.10:80' } }, (r) => {
         let body = '';
         r.on('data', (c) => { body += c; });
         r.on('end', () => resolve({ status: r.statusCode, loc: r.headers.location, body }));
       }).on('error', reject);
     });
     assert.strictEqual(res.status, 301, '应 301');
-    assert.strictEqual(res.loc, 'https://192.168.2.2:4264/login.html', 'Host 去端口 + 主端口 + 原路径');
+    assert.strictEqual(res.loc, 'https://192.168.1.10:4264/login.html', 'Host 去端口 + 主端口 + 原路径');
   } finally {
     await new Promise((resolve) => srv.close(resolve));
   }

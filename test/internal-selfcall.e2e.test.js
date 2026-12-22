@@ -26,7 +26,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-process.env.AUTH_MODE = 'enterprise'; // 关键：复现球总现场
+process.env.AUTH_MODE = 'enterprise'; // 关键：复现维护者现场
 delete process.env.QCLI_ACCESS_TOKEN;
 process.env.SESSION_SECRET = 'test-internal-selfcall-secret';
 process.env.HESI_DATA_DIR = path.join(os.tmpdir(), 'hesi-internal-e2e-' + crypto.randomUUID());

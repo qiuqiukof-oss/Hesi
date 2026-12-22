@@ -29,11 +29,11 @@ Hesi 不做内置定时备份，交给**操作系统计划任务**执行（更�
 ```bat
 rem 一次性设置环境变量（永久）
 setx HESI_BACKUP_DIR "D:\backups\hesi"
-setx HESI_DATA_DIR  "H:\Hesi-main\data"   rem 或你的 HESI_DATA_DIR
+setx HESI_DATA_DIR  "D:\Hesi\data"   rem 或你的 HESI_DATA_DIR
 setx HESI_BACKUP_KEEP "14"
 
 rem 注册每日 03:00 任务（一次性执行）
-schtasks /Create /TN "HesiDailyBackup" /SC DAILY /ST 03:00 /TR "cmd /c \"H:\Hesi-main\scripts\backup-data.bat\""
+schtasks /Create /TN "HesiDailyBackup" /SC DAILY /ST 03:00 /TR "cmd /c \"D:\Hesi\scripts\backup-data.bat\""
 ```
 
 验证：`schtasks /Run /TN "HesiDailyBackup"` 手动跑一次，然后看 `D:\backups\hesi` 是否出现当天的日期文件夹。

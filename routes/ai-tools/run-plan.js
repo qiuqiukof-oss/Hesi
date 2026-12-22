@@ -411,7 +411,7 @@ async function execStepDirectly(step, cwd, opts = {}) {
       let settled = false;
       // ⚠️ 兜底：spawn 的 timeout 只杀「直接子进程」——若命令内启动后台进程
       // （node server.js & 等）且孙进程持有 stdout/stderr 管道，close 事件永不触发，
-      // 步骤会永久 running（球总实测「跑不完」根因）。此处做 Promise 级竞速强制收尾。
+      // 步骤会永久 running（维护者实测「跑不完」根因）。此处做 Promise 级竞速强制收尾。
       const forceMs = backgroundGraceMs || (STEP_TIMEOUT_MS + 3000);
       const forceTimer = setTimeout(() => {
         if (settled) return;
@@ -1251,7 +1251,7 @@ async function runOneAttempt(plan, ctx) {
   const evalCmd = interceptEnabled ? makeEvalCmd() : null;
 
   const budget = new PlanBudget(opts.budget || plan.budget || {});
-  // 关键修复（球总定位）：外部 CLI 执行 Agent 的 id 只进了 executorAgentId（用于轨道派发判断），
+  // 关键修复（维护者定位）：外部 CLI 执行 Agent 的 id 只进了 executorAgentId（用于轨道派发判断），
   // 却没被注入 task.agentId，导致 runSingleTask→agentPool.start(undefined) 找不到 Agent。
   // 这里把 executorAgentId 作为 defaultAgentId 的兜底注入；step.agentId 仍优先。'ai' 时无副作用（轨道 B 不消费 task.agentId）。
   const tasks = planToWorkflowTasks(plan, { defaultAgentId: (opts && (opts.defaultAgentId || opts.executorAgentId)) || undefined });
@@ -1462,7 +1462,7 @@ async function runOneAttempt(plan, ctx) {
       }
       ev.status = 'start'; // 审批通过，继续
       ev.requiresApproval = false;
-      // 体验优化（球总实测反馈）：后台启动类步骤（node xxx &> log & 等）执行期间
+      // 体验优化（维护者实测反馈）：后台启动类步骤（node xxx &> log & 等）执行期间
       // 无增量输出，宽限 10-15s 内前端「无反应」——带 notice 让用户知道在干活
       if (isBackgroundStart(step.action || '')) {
         ev.notice = '后台启动服务并执行测试（进程放养），输出约 10-15 秒后显示…';

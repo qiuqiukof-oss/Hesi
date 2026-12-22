@@ -327,7 +327,7 @@ function isPossibleCommand(s) {
 // ── 后台启动命令检测 ──
 // 目的：识别「启动常驻进程并立即返回」的步骤（node server.js &> log &、xxx & disown、
 // cmd /c start xxx 等）。这类命令的 spawn close 可能因后台孙进程持有管道而永不触发
-// （球总实测「跑不完」根因），需走 backgroundGraceMs 宽限路径：到点视为启动成功、放养进程。
+// （维护者实测「跑不完」根因），需走 backgroundGraceMs 宽限路径：到点视为启动成功、放养进程。
 function isBackgroundStart(action) {
   const s = String(action || '');
   if (!s) return false;

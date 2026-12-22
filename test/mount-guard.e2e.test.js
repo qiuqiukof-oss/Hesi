@@ -109,7 +109,7 @@ test('缺陷复现：未加 mountGuard 时，成员 POST /api/tools/exec 被 CLI
   const r = await fetch(`${base}/api/tools/exec`, {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...auth(tok) }, body: '{}',
   });
-  assert.strictEqual(r.status, 403, '这正是球总看到的 Insufficient permissions');
+  assert.strictEqual(r.status, 403, '这正是维护者看到的 Insufficient permissions');
   const body = await r.json();
   assert.strictEqual(body.error, 'Insufficient permissions');
   assert.strictEqual(body.required, 'config:write', '拦它的是 CLI 路由器的闸，而非 tools 自己的');

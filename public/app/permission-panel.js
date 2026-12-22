@@ -11,7 +11,7 @@ import { escapeHtml } from '../escape.js';
 // 权限三档面板（Personalization ▸ 权限档位）
 //
 // 为什么单独成模块：boot.js 的 wirePersonalization 已经很长，档位面板自带
-// 网络预览 / 禁区编辑 / 导入导出三块逻辑，塞进去必然臃肿（球总硬指标）。
+// 网络预览 / 禁区编辑 / 导入导出三块逻辑，塞进去必然臃肿（维护者硬指标）。
 // 这里只负责 DOM ↔ 数据 的双向绑定，档位语义一律由后端
 // lib/permission-tier.js 裁决，前端不复制一份规则（避免第二事实源）。
 //

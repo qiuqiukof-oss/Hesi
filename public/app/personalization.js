@@ -11,7 +11,7 @@
 // chat-api.js 打包进请求体；后端 routes/chat/index.js 拼入系统提示词。
 // 角色下拉的专家列表经 GET /api/experts 拉取（复用既有路由，不新建存储）。
 //
-// 设计见 .workbuddy/personalization-settings-plan.md（球总已拍板：
+// 设计见 .workbuddy/personalization-settings-plan.md（维护者已拍板：
 // 覆盖式 / 独立入口 / chat HITL 留 Phase 1 / 不做预设 / localStorage）。
 // ============================================================
 'use strict';

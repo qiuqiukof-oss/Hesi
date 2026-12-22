@@ -23,6 +23,7 @@
   <a href="https://qiuqiukof-oss.github.io/Hesi/">▶ Live Round-Table Demo (no install)</a> ·
   <a href="#-30-second-quick-start">🚀 30s Quick Start</a> ·
   <a href="./CHANGELOG.md">Changelog</a> ·
+  <a href="./CHANGELOG-ARCHIVE.md">Archive</a> ·
   <a href="./README.md">中文</a>
 </p>
 

@@ -3,7 +3,7 @@
 - 日期：2026-12-16
 - 状态：设计定稿，待实施（M0 已完成）
 - 适用平台：Hesi（浏览器自动化 MCP `cli_q` + 持久化 CDP profile + 浏览器农场）
-- 配套备份：`F:\hesiup`（本目录，含 CDP profile 持久化修复的 12 个文件及 `说明.txt`）
+- 配套备份：`D:\hesi-backup`（本目录，含 CDP profile 持久化修复的 12 个文件及 `说明.txt`）
 
 ---
 
@@ -398,7 +398,7 @@ write REPORT.md（结论/交付物/验证记录/遗留问题/循环统计）
 ---
 
 ## 附：与之前备份内容的关系
-`F:\hesiup` 同时保存着 2026-12-15 的 CDP profile 持久化修复（12 个文件，见 `说明.txt`）。
+`D:\hesi-backup` 同时保存着 2026-12-15 的 CDP profile 持久化修复（12 个文件，见 `说明.txt`）。
 其中 `lib/browser-profiles.js` + 农场 `persist` 参数正是本设计传输层“登录一次长期复用”的基础。
 新 main 就位后，先把这 12 个文件按相对路径应用到新 main，再在其上继续 M1/M2 的实现。
 

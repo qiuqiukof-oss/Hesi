@@ -72,7 +72,7 @@ test('invalid env values fall back gracefully (no crash, legacy behavior)', () =
   assert.strictEqual(m.maxOutputTokens('x'), 32768);
 });
 
-// ── 2026-07 新增：本地模型 + 云端热门模型映射（覆盖球总指定清单 + 检索结果）──
+// ── 2026-07 新增：本地模型 + 云端热门模型映射（覆盖维护者指定清单 + 检索结果）──
 test('LOCAL 新增：Qwen3.6 / Qwen3.5 系列检测为 128K（含无连字符别名）', () => {
   const m = new ContextWindowManager();
   assert.strictEqual(m.effectiveContext('qwen3.6-35b-a3b'), 128000);
